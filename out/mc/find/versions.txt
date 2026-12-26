@@ -1,0 +1,30 @@
+1.15.2	C:\Users\10975\AppData\Roaming\.minecraft
+1.20.1	C:\Users\10975\AppData\Roaming\.minecraft
+1.20.1-Fabric 0.19.3	C:\Users\10975\AppData\Roaming\.minecraft
+1.20.1-Forge_47.4.23	C:\Users\10975\AppData\Roaming\.minecraft
+1.20.1-Packour	C:\Users\10975\AppData\Roaming\.minecraft
+1.20.4	C:\Users\10975\AppData\Roaming\.minecraft
+1.20.4-Fabric-传送门跑酷	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.10	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.11	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.11-Fabric 0.18.4	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.11-Fabric 0.19.3-创造服	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.11-雨云	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.11-雨云服务器	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.4	C:\Users\10975\AppData\Roaming\.minecraft
+1.21.8	C:\Users\10975\AppData\Roaming\.minecraft
+23w13a_or_b	C:\Users\10975\AppData\Roaming\.minecraft
+26.1.2	C:\Users\10975\AppData\Roaming\.minecraft
+26.2-Fabric 0.19.3	C:\Users\10975\AppData\Roaming\.minecraft
+26.2-服务器	C:\Users\10975\AppData\Roaming\.minecraft
+26w14a	C:\Users\10975\AppData\Roaming\.minecraft
+c0.0.14a_08	C:\Users\10975\AppData\Roaming\.minecraft
+Fabulously Optimized	C:\Users\10975\AppData\Roaming\.minecraft
+world	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus 2.0 based on Minecraft 1.16.5 (Fabric)	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus OptiReady based on Minecraft 1.20.1 (Forge)	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus PerioTable based on Minecraft 1.20.1 (Fabric)	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus PerioTable based on Minecraft 1.21.11 (Fabric)	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus PerioTable based on Minecraft 1.21.8 (Fabric)	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus PerioTable based on Minecraft 26.1.2 (Fabric)	C:\Users\10975\AppData\Roaming\.minecraft
+XPlus PerioTable based on Minecraft 26.2 (Fabric)	C:\Users\10975\AppData\Roaming\.minecraft

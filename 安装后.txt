@@ -1,0 +1,13 @@
+再次感谢您下载SERVICES FOR Windows 1.1.6！
+您可垂询Email: z_92jf@hotmail.com 或者查看我们的官网(https://sfw.us.ci)以获取最新版本的安装包。
+
+首次启动会引导您完成基本配置，之后按提示登录或试用即可。遇到不确定的操作，可以查阅随附的《使用说明》；也可以按 Win+R 输入 osk 调出系统屏幕键盘，或者在设置中心开启内置屏幕键盘来操作。
+
+程序的全部设置保存在安装目录下的 system\settings.ini 中。删除这个文件会恢复成默认设置，账号数据保存在同目录的 users.password 里，不受影响。
+
+本版本包含两个可执行文件：main.exe 是主程序，trayhost.exe 负责“最小化到托盘”这个功能。两个文件要放在同一个目录里，请不要单独删除 trayhost.exe。用不到托盘的话，关闭行为保持默认的“正常关闭”即可，trayhost.exe 不会被启动。
+
+Windows 10 和 Windows 11 可以直接运行。如果您的系统是 Windows 7 或 Windows 8.1，打开程序时提示缺少 api-ms-win-crt 开头的文件，请先按《使用说明》里“低版本系统适配指南”装好系统补丁，再启动程序。
+
+本软件以 GNU GPLv3 协议开源，详见随附的 LICENSE 文件。
+Copyright (C) 2026 加法工作室 (Additive Studio)
