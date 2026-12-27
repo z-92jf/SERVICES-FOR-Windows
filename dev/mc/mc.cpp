@@ -1693,7 +1693,7 @@ static void PageConfig(const McVersion* vp)
 		}
 
 		//把编号映射到对应的配置项 key
-		//全局: 1=username 2=memory_mb 3=jvm_args 4=java 5=game_dir 6=isolate 7=window_size 8=cf_key 9=java手动
+		//全局: 1=username 2=memory_mb 3=jvm_args 4=java 5=game_dir 6=isolate 7=window_size 8=java手动
 		//版本: 1=memory_mb 2=jvm_args 3=java 4=game_dir 5=isolate 6=window_size 7=清除
 		if(c.size()!=1||c[0]<'1'||c[0]>='0'+maxItem+1)
 		{

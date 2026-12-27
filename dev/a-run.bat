@@ -1,6 +1,6 @@
 @echo off
 rem ===================================================================
-rem  SERVICES FOR Windows 1.1.6 - dev build script
+rem  SERVICES FOR Windows 1.2.0 - dev build script
 rem  [1] compile all .cpp in dev\  -> main.exe
 rem  [2] compile dev\trayhost\    -> trayhost.exe (system tray helper)
 rem  [3] copy both exe to parent (Latest)

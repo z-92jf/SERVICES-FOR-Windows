@@ -70,7 +70,7 @@ bool McAccountLoad(McAccount& a)
 	}
 	a.mode=(int)root.GetNum("mode",0);
 	a.name=root.GetStr("name","");
-	//1.1.6 起只有离线账号: 老版本留下的微软记录(mode=2)一律当作未设置
+	//1.2.0 起只有离线账号: 老版本留下的微软记录(mode=2)一律当作未设置
 	if(a.mode!=1||a.name.empty())
 	{
 		return false;

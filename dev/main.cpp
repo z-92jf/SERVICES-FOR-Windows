@@ -1196,7 +1196,7 @@ if(3==4)//small_games
 		cout<<Z("9.找TNT","9. Find TNT")<<'\n';
 		cout<<Z("10.猜数字","10. Guess the number")<<'\n';
 		cout<<Z("11.石头剪刀布","11. Rock paper scissors")<<'\n';
-		cout<<Z("0.返回至Win工具箱","0. Back to the Win toolbox")<<'\n';
+		cout<<Z("0.返回主菜单","0. Back to the main menu")<<'\n';
 		PrintGameCredit();
 		//以上是界面 
 		ccb();
