@@ -53,11 +53,11 @@ SERVICES FOR Windows 是一个以Windows平台为基础的快速响应工具集�
 
 ## 界面截图
 
-![主菜单](.\Screenshot\主菜单.png)
+![主菜单](/Screenshot/主菜单.png)
 
-![SFWL](.\Screenshot\SFWL.png)
+![SFWL](/Screenshot/SFWL.png)
 
-![Win工具箱](.\Screenshot\Win工具箱.png)
+![Win工具箱](/Screenshot/Win工具箱.png)
 
 ## 系统要求
 
