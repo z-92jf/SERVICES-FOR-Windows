@@ -29,6 +29,7 @@
 #include "base64.h"
 #include "clock.h"
 #include "md5.h"
+#include "sha.h"
 #include "textcodec.h"
 #include "unitconv.h"
 #include "regtest.h"
@@ -641,6 +642,7 @@ static const StartTargetDef START_TARGETS[]={
 	{"base64",      base64_main},
 	{"clock",       clock_main},
 	{"md5",         md5_main},
+	{"sha",         sha_main},
 	{"textcodec",   textcodec_main},
 	{"unitconv",    unitconv_main},
 	{"regtest",     regtest_main},
