@@ -1,7 +1,7 @@
 # SERVICES FOR Windows
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.1.6-blue.svg)](更新说明.txt)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](更新说明.txt)
 [![Platform](https://img.shields.io/badge/platform-Windows%207%2B%20x64-lightgrey.svg)](#系统要求)
 
 SERVICES FOR Windows 是一个以Windows平台为基础的快速响应工具集成，由 纯C++ 语言编写，单个 exe 即可运行；软件内含有 SFWL启动器（MC）、Win 工具箱和小游戏[^1]。纯控制台界面+多种交互方式，小白也能轻松上手。
@@ -53,11 +53,11 @@ SERVICES FOR Windows 是一个以Windows平台为基础的快速响应工具集�
 
 ## 界面截图
 
-![主菜单](D:\我的\SERVICES FOR Windows\开发者版本\Latest\Screenshot\主菜单.png)
+![主菜单](.\Screenshot\主菜单.png)
 
-![SFWL](D:\我的\SERVICES FOR Windows\开发者版本\Latest\Screenshot\SFWL.png)
+![SFWL](.\Screenshot\SFWL.png)
 
-![Win工具箱](D:\我的\SERVICES FOR Windows\开发者版本\Latest\Screenshot\Win工具箱.png)
+![Win工具箱](.\Screenshot\Win工具箱.png)
 
 ## 系统要求
 
