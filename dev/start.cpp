@@ -30,6 +30,8 @@
 #include "clock.h"
 #include "md5.h"
 #include "sha.h"
+#include "dupfind.h"
+#include "nettools.h"
 #include "randgen.h"
 #include "batchrename.h"
 #include "texttools.h"
@@ -323,7 +325,6 @@ static const IniItem NEEDED_INI[]={
 	{"general","entry_point_flag","断点恢复开关"},
 	{"general","fast_start",      "快速启动开关"},
 	{"general","after_close",     "关闭窗口时的行为"},
-	{"account","trial_flag",      "试用账号标记"},
 	{"account","auto_login_flag", "自动登录开关"},
 	{"update","last_check",       "更新检查时间"},
 };
@@ -646,6 +647,8 @@ static const StartTargetDef START_TARGETS[]={
 	{"clock",       clock_main},
 	{"md5",         md5_main},
 	{"sha",         sha_main},
+	{"dupfind",     dupfind_main},
+	{"nettools",    nettools_main},
 	{"randgen",     randgen_main},
 	{"batchrename", batchrename_main},
 	{"texttools",   texttools_main},

@@ -40,7 +40,6 @@ extern string now_passhash;    //当前用户密码的存储串("盐$哈希"), �
 extern int IsLogFlag;
 extern string buf;
 extern int acin;
-extern int testuserflag;
 extern long long Q,GG;
 extern string g_lang;          //界面语言: "zh_cn"(中文) / "en"(英文)
 extern int g_isVKB;            //是否启用"屏幕键盘(osk.exe)也能输入": 1 开 / 0 关

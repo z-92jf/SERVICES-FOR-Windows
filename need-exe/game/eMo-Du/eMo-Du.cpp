@@ -20,11 +20,11 @@
 #include<bits/stdc++.h>
 using namespace std;
 int Your = 6, Other = 6;
-string daojuname[] = {"·Å´ó¾µ", "ÊÖîí", "Ğ¡µ¶", "ÑÌ", "ÒûÁÏ"};
+string daojuname[] = {"æ”¾å¤§é•œ", "æ‰‹é“", "å°åˆ€", "çƒŸ", "é¥®æ–™"};
 double Yourmoney;
 
 int shi, kong;
-int q[10], qlen; //1 Êµ 2 ¿Õ
+int q[10], qlen; //1 å® 2 ç©º
 int Rand(int x, int y) {
 	int A = rand(), B = rand();
 	return A * 1ll * B % (y - x + 1) + x;
@@ -38,7 +38,7 @@ void build_gun() {
 	kong = Rand(1, 4);
 	shi = Rand(1, 4);
 	qlen = 0;
-	printf("%d·¢Êµµ¯,%d·¢¿Õµ¯\n", shi, kong);
+	printf("%då‘å®å¼¹,%då‘ç©ºå¼¹\n", shi, kong);
 	int a1 = kong, a2 = shi;
 	for (int i = 1; i <= kong + shi; i++) {
 //      Sleep(50);
@@ -52,7 +52,7 @@ void build_gun() {
 		}
 	}
 	int maxn = min(4, 8 - daojulen);
-	printf("Äã»ñµÃÁË%d¸öµÀ¾ß:\n", maxn);
+	printf("ä½ è·å¾—äº†%dä¸ªé“å…·:\n", maxn);
 	daojulen += maxn;
 	for (int i = 1; i <= maxn; i++) {
 //      Sleep(50);
@@ -65,7 +65,7 @@ void build_gun() {
 	}
 	printf("\n");
 	maxn = min(4, 8 - daojulen1);
-	printf("¶ñÄ§»ñµÃÁË%d¸öµÀ¾ß:\n", maxn);
+	printf("æ¶é­”è·å¾—äº†%dä¸ªé“å…·:\n", maxn);
 	daojulen1 += maxn;
 	for (int i = 1; i <= maxn; i++) {
 		int kkk = Rand(0, 4);
@@ -81,12 +81,12 @@ void build_gun() {
 }
 void IsOver() {
 	if (Your <= 0) {
-		printf("ÄãÊäÁË\n");
+		printf("ä½ è¾“äº†\n");
 		system("pause");
 		exit(0);
 	}
 	if (Other <= 0) {
-		printf("ÄãÓ®ÁË\nÄã»ñµÃÁË½±½ğ$%.2lf\n", Yourmoney);
+		printf("ä½ èµ¢äº†\nä½ è·å¾—äº†å¥–é‡‘$%.2lf\n", Yourmoney);
 		system("pause");
 		exit(0);
 	}
@@ -103,44 +103,44 @@ int shoukao_you;
 void Timeyou() {
 	int x;
 	while (1) {
-		printf("ÄãµÄÉúÃü:%d/6\n¶ñÄ§ÉúÃü:%d/6\n", Your, Other);
-		printf("Ê£ÓàÊµµ¯Êı:%d    Ê£Óà¿Õµ¯Êı:%d\n", shi, kong);
-		printf("ÄãÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+		printf("ä½ çš„ç”Ÿå‘½:%d/6\næ¶é­”ç”Ÿå‘½:%d/6\n", Your, Other);
+		printf("å‰©ä½™å®å¼¹æ•°:%d    å‰©ä½™ç©ºå¼¹æ•°:%d\n", shi, kong);
+		printf("ä½ ç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 		for (int i = 0; i <= 4; i++) {
 			cout << daojuname[i];
 			printf("%d", daoju[i]);
-			printf("¸ö");
+			printf("ä¸ª");
 			if (i != 4) {
 				printf(",");
 			}
 		}
 		printf("\n");
-		printf("¶ñÄ§ÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+		printf("æ¶é­”ç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 		for (int i = 0; i <= 4; i++) {
 			cout << daojuname[i];
 			printf("%d", daoju1[i]);
-			printf("¸ö");
+			printf("ä¸ª");
 			if (i != 4) {
 				printf(",");
 			}
 		}
 		printf("\n");
-		printf("ÏÖÔÚÊÇÄãµÄ»ØºÏ\n");
-		printf("ÄãÒª\n1.Ïò¶ñÄ§¿ªÇ¹\n2.Ïò×Ô¼º¿ªÇ¹\n");
+		printf("ç°åœ¨æ˜¯ä½ çš„å›åˆ\n");
+		printf("ä½ è¦\n1.å‘æ¶é­”å¼€æª\n2.å‘è‡ªå·±å¼€æª\n");
 		for (int i = 0; i <= 4; i++) {
-			printf("%d.Ê¹ÓÃ", i + 3);
+			printf("%d.ä½¿ç”¨", i + 3);
 			cout << daojuname[i] << '\n';
 		}
 		scanf("%d", &x);
 		if (1 <= x && x <= 7) {
 			break;
 		}
-		printf("ÊäÈë²»ºÏ·¨\n");
+		printf("è¾“å…¥ä¸åˆæ³•\n");
 		Sleep(1145);
 		system("cls");
 	}
 	if (x == 1) {
-		printf("Äã¾ö¶¨Ïò¶ñÄ§¿ªÇ¹");
+		printf("ä½ å†³å®šå‘æ¶é­”å¼€æª");
 		T++;
 		wait();
 		if (q[qlen] == 2) {
@@ -148,10 +148,10 @@ void Timeyou() {
 			kong--;
 			qlen--;
 			Hurt = 1;
-			printf("ÊÇ¿Õµ¯\n");
+			printf("æ˜¯ç©ºå¼¹\n");
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
-				printf("ÒòÎªÄãÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºä½ ä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
@@ -163,26 +163,26 @@ void Timeyou() {
 			qlen--;
 			Other -= Hurt;
 			Hurt = 1;
-			printf("ÊÇÊµµ¯\n");
+			printf("æ˜¯å®å¼¹\n");
 			Sleep(500);
 			IsOver();
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
 				Yourmoney += 1000.0;
-				printf("ÒòÎªÄãÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºä½ ä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
 		}
 	} else if (x == 2) {
-		printf("Äã¾ö¶¨Ïò×Ô¼º¿ªÇ¹");
+		printf("ä½ å†³å®šå‘è‡ªå·±å¼€æª");
 		wait();
 		if (q[qlen] == 2) {
 			Yourmoney += (double)(2000.0 * (Hurt * 1.0) * (1 + (double)(kong) * 1.0 / (double)(shi + kong)));
 			kong--;
 			qlen--;
 			Hurt = 1;
-			printf("ÊÇ¿Õµ¯\n");
+			printf("æ˜¯ç©ºå¼¹\n");
 		} else {
 			Yourmoney += 5000.0 * (1 + (double)(shi) * 1.0 / (double)(shi + kong));
 			T++;
@@ -190,33 +190,33 @@ void Timeyou() {
 			qlen--;
 			Your -= Hurt;
 			Hurt = 1;
-			printf("ÊÇÊµµ¯\n");
+			printf("æ˜¯å®å¼¹\n");
 			Sleep(500);
 			IsOver();
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
-				printf("ÒòÎªÄãÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºä½ ä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
 		}
-	} else if (x == 3) { //{"·Å´ó¾µ","ÊÖîí","Ğ¡µ¶","ÑÌ","ÒûÁÏ"};
+	} else if (x == 3) { //{"æ”¾å¤§é•œ","æ‰‹é“","å°åˆ€","çƒŸ","é¥®æ–™"};
 		if (daoju[0]) {
 			daoju[0]--;
 			daojulen--;
-			printf("ÄãÊ¹ÓÃÁË·Å´ó¾µ\n");
+			printf("ä½ ä½¿ç”¨äº†æ”¾å¤§é•œ\n");
 			wait();
-			printf("\nÄã¿´µ½ÁË");
+			printf("\nä½ çœ‹åˆ°äº†");
 			if (q[qlen] == 1) {
-				printf("Êµµ¯\n");
+				printf("å®å¼¹\n");
 				Yourmoney += 2500.0;
 			} else {
-				printf("¿Õµ¯\n");
+				printf("ç©ºå¼¹\n");
 			}
 			Sleep(500);
 			printf("\n");
 		} else {
-			printf("ÄãÏÖÔÚÃ»ÓĞ·Å´ó¾µ\n");
+			printf("ä½ ç°åœ¨æ²¡æœ‰æ”¾å¤§é•œ\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -225,16 +225,16 @@ void Timeyou() {
 			if (!shoukao_you) {
 				daoju[1]--;
 				daojulen--;
-				printf("ÄãÊ¹ÓÃÁËÊÖîí\n");
-				printf("Äã»ñµÃÁËÁ¬¿ªÁ½Ç¹µÄ»ú»á\n");
+				printf("ä½ ä½¿ç”¨äº†æ‰‹é“\n");
+				printf("ä½ è·å¾—äº†è¿å¼€ä¸¤æªçš„æœºä¼š\n");
 				shoukao_you = 1;
 			} else {
-				printf("ÄãÒÑ¾­ÓÃ¹ıÊÖîíÁË\n");
+				printf("ä½ å·²ç»ç”¨è¿‡æ‰‹é“äº†\n");
 			}
 			Sleep(1145);
 			system("cls");
 		} else {
-			printf("ÄãÏÖÔÚÃ»ÓĞÊÖîí\n");
+			printf("ä½ ç°åœ¨æ²¡æœ‰æ‰‹é“\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -243,17 +243,17 @@ void Timeyou() {
 			if (Hurt == 1) {
 				daoju[2]--;
 				daojulen--;
-				printf("ÄãÊ¹ÓÃÁËĞ¡µ¶\n");
-				printf("ÈôÏÂÒ»·¢ÎªÊµµ¯ÔòÉËº¦+1\n");
+				printf("ä½ ä½¿ç”¨äº†å°åˆ€\n");
+				printf("è‹¥ä¸‹ä¸€å‘ä¸ºå®å¼¹åˆ™ä¼¤å®³+1\n");
 				Yourmoney += 500.0;
 				Hurt = 2;
 			} else {
-				printf("ÄãÒÑ¾­ÓÃ¹ıĞ¡µ¶ÁË\n");
+				printf("ä½ å·²ç»ç”¨è¿‡å°åˆ€äº†\n");
 			}
 			Sleep(1145);
 			system("cls");
 		} else {
-			printf("ÄãÏÖÔÚÃ»ÓĞĞ¡µ¶\n");
+			printf("ä½ ç°åœ¨æ²¡æœ‰å°åˆ€\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -262,16 +262,16 @@ void Timeyou() {
 			if (Your ^ 6) {
 				daoju[3]--;
 				daojulen--;
-				printf("ÄãÊ¹ÓÃÁËÑÌ\n");
-				printf("Äã»Ø¸´ÁËÒ»µãÉúÃü\n");
+				printf("ä½ ä½¿ç”¨äº†çƒŸ\n");
+				printf("ä½ å›å¤äº†ä¸€ç‚¹ç”Ÿå‘½\n");
 				Yourmoney += 500.0;
 				Your++;
 			} else {
-				printf("ÄãÏÖÔÚ²»ĞèÒªÑÌ\n");
+				printf("ä½ ç°åœ¨ä¸éœ€è¦çƒŸ\n");
 			}
 			Sleep(1145);
 		} else {
-			printf("ÄãÏÖÔÚÃ»ÓĞÑÌ\n");
+			printf("ä½ ç°åœ¨æ²¡æœ‰çƒŸ\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -279,22 +279,22 @@ void Timeyou() {
 		if (daoju[4]) {
 			daoju[4]--;
 			daojulen--;
-			printf("ÄãÊ¹ÓÃÁËÒûÁÏ\n");
+			printf("ä½ ä½¿ç”¨äº†é¥®æ–™\n");
 			wait();
 			printf("\n");
-			printf("ÄãÍËÁËÒ»·¢");
+			printf("ä½ é€€äº†ä¸€å‘");
 			if (q[qlen] == 2) {
-				printf("¿Õµ¯");
+				printf("ç©ºå¼¹");
 				kong--;
 			} else {
-				printf("Êµµ¯");
+				printf("å®å¼¹");
 				Yourmoney += 500.0;
 				shi--;
 			}
 			qlen--;
 			Sleep(500);
 		} else {
-			printf("ÄãÏÖÔÚÃ»ÓĞÒûÁÏ\n");
+			printf("ä½ ç°åœ¨æ²¡æœ‰é¥®æ–™\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -302,10 +302,10 @@ void Timeyou() {
 	Sleep(1000);
 	system("cls");
 }
-int Know;//Í¨¹ı·Å´ó¾µµÃÖªÏÂÒ»·¢×Óµ¯
+int Know;//é€šè¿‡æ”¾å¤§é•œå¾—çŸ¥ä¸‹ä¸€å‘å­å¼¹
 int shoukaoemo;
 void fightyou() {
-	printf("¶ñÄ§¾ö¶¨ÏòÄã¿ªÇ¹");
+	printf("æ¶é­”å†³å®šå‘ä½ å¼€æª");
 	T++;
 	wait();
 	if (q[qlen] == 2) {
@@ -314,9 +314,9 @@ void fightyou() {
 		qlen--;
 		Hurt = 1;
 		Know = 0;
-		printf("ÊÇ¿Õµ¯\n");
+		printf("æ˜¯ç©ºå¼¹\n");
 		if (shoukaoemo) {
-			printf("ÒòÎª¶ñÄ§Ê¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+			printf("å› ä¸ºæ¶é­”ä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 			T--;
 			Sleep(500);
 			shoukaoemo = 0;
@@ -327,12 +327,12 @@ void fightyou() {
 		qlen--;
 		Your -= Hurt;
 		Hurt = 1;
-		printf("ÊÇÊµµ¯\n");
+		printf("æ˜¯å®å¼¹\n");
 		Know = 0;
 		Sleep(500);
 		IsOver();
 		if (shoukaoemo) {
-			printf("ÒòÎª¶ñÄ§Ê¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+			printf("å› ä¸ºæ¶é­”ä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 			Yourmoney += 1000.0;
 			T--;
 			Sleep(500);
@@ -341,13 +341,13 @@ void fightyou() {
 	}
 }
 void fightemo() {
-	printf("¶ñÄ§¾ö¶¨Ïò×Ô¼º¿ªÇ¹");
+	printf("æ¶é­”å†³å®šå‘è‡ªå·±å¼€æª");
 	wait();
 	if (q[qlen] == 2) {
 		Yourmoney += 2000.0 * (1 + (double)(shi) * 1.0 / (double)(shi + kong));
 		kong--;
 		qlen--;
-		printf("ÊÇ¿Õµ¯\n");
+		printf("æ˜¯ç©ºå¼¹\n");
 		Know = 0;
 	} else {
 		Yourmoney += 5000.0 * (1 + (double)(kong) * 1.0 / (double)(shi + kong));
@@ -356,12 +356,12 @@ void fightemo() {
 		qlen--;
 		Other -= Hurt;
 		Hurt = 1;
-		printf("ÊÇÊµµ¯\n");
+		printf("æ˜¯å®å¼¹\n");
 		Know = 0;
 		Sleep(500);
 		IsOver();
 		if (shoukaoemo) {
-			printf("ÒòÎª¶ñÄ§Ê¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+			printf("å› ä¸ºæ¶é­”ä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 			T--;
 			Sleep(500);
 			shoukaoemo = 0;
@@ -369,37 +369,37 @@ void fightemo() {
 	}
 }
 void Timeother() {
-	printf("ÄãµÄÉúÃü:%d/6\n¶ñÄ§ÉúÃü:%d/6\n", Your, Other);
-	printf("Ê£ÓàÊµµ¯Êı:%d    Ê£Óà¿Õµ¯Êı:%d\n", shi, kong);
-	printf("ÄãÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+	printf("ä½ çš„ç”Ÿå‘½:%d/6\næ¶é­”ç”Ÿå‘½:%d/6\n", Your, Other);
+	printf("å‰©ä½™å®å¼¹æ•°:%d    å‰©ä½™ç©ºå¼¹æ•°:%d\n", shi, kong);
+	printf("ä½ ç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 	for (int i = 0; i <= 4; i++) {
 		cout << daojuname[i];
 		printf("%d", daoju[i]);
-		printf("¸ö");
+		printf("ä¸ª");
 		if (i != 4) {
 			printf(",");
 		}
 	}
 	printf("\n");
-	printf("¶ñÄ§ÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+	printf("æ¶é­”ç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 	for (int i = 0; i <= 4; i++) {
 		cout << daojuname[i];
 		printf("%d", daoju1[i]);
-		printf("¸ö");
+		printf("ä¸ª");
 		if (i != 4) {
 			printf(",");
 		}
 	}
 	printf("\n");
-	printf("ÏÖÔÚÊÇ¶ñÄ§µÄ»ØºÏ\n");
+	printf("ç°åœ¨æ˜¯æ¶é­”çš„å›åˆ\n");
 	Sleep(1500);
 
 	if (Other != 6) {
 		if (daoju1[3]) {
 			daoju1[3]--;
 			daojulen1--;
-			printf("¶ñÄ§Ê¹ÓÃÁËÑÌ\n");
-			printf("¶ñÄ§»Ø¸´ÁËÒ»µãÉúÃü\n");
+			printf("æ¶é­”ä½¿ç”¨äº†çƒŸ\n");
+			printf("æ¶é­”å›å¤äº†ä¸€ç‚¹ç”Ÿå‘½\n");
 			Other++;
 			Yourmoney += 500.0;
 			Sleep(1145);
@@ -415,15 +415,15 @@ void Timeother() {
 			if (daoju1[0]) {
 				daoju1[0]--;
 				daojulen1--;
-				printf("¶ñÄ§Ê¹ÓÃÁË·Å´ó¾µ\n");
+				printf("æ¶é­”ä½¿ç”¨äº†æ”¾å¤§é•œ\n");
 				wait();
-				printf("\n¶ñÄ§¿´µ½ÁË");
+				printf("\næ¶é­”çœ‹åˆ°äº†");
 				if (q[qlen] == 1) {
-					printf("Êµµ¯");
+					printf("å®å¼¹");
 					Yourmoney += 2500.0;
 					Know = 1;
 				} else {
-					printf("¿Õµ¯");
+					printf("ç©ºå¼¹");
 					Know = 2;
 				}
 				Sleep(1145);
@@ -436,8 +436,8 @@ void Timeother() {
 			daoju1[2]--;
 			daojulen1--;
 			Hurt++;
-			printf("¶ñÄ§Ê¹ÓÃÁËĞ¡µ¶\n");
-			printf("ÈôÏÂÒ»·¢ÎªÊµµ¯ÔòÉËº¦+1");
+			printf("æ¶é­”ä½¿ç”¨äº†å°åˆ€\n");
+			printf("è‹¥ä¸‹ä¸€å‘ä¸ºå®å¼¹åˆ™ä¼¤å®³+1");
 			Yourmoney += 500.0;
 			Sleep(1145);
 			system("cls");
@@ -447,8 +447,8 @@ void Timeother() {
 				daoju1[1]--;
 				daojulen1--;
 				shoukaoemo = 1;
-				printf("¶ñÄ§Ê¹ÓÃÁËÊÖîí\n");
-				printf("¶ñÄ§»ñµÃÁËÁ¬¿ªÁ½Ç¹µÄ»ú»á\n");
+				printf("æ¶é­”ä½¿ç”¨äº†æ‰‹é“\n");
+				printf("æ¶é­”è·å¾—äº†è¿å¼€ä¸¤æªçš„æœºä¼š\n");
 				Sleep(1145);
 				system("cls");
 				return ;
@@ -461,15 +461,15 @@ void Timeother() {
 		if (daoju1[4]) {
 			daoju1[4]--;
 			daojulen1--;
-			printf("¶ñÄ§Ê¹ÓÃÁËÒûÁÏ\n");
+			printf("æ¶é­”ä½¿ç”¨äº†é¥®æ–™\n");
 			wait();
 			printf("\n");
-			printf("¶ñÄ§ÍËÁËÒ»·¢");
+			printf("æ¶é­”é€€äº†ä¸€å‘");
 			if (q[qlen] == 2) {
-				printf("¿Õµ¯");
+				printf("ç©ºå¼¹");
 				kong--;
 			} else {
-				printf("Êµµ¯");
+				printf("å®å¼¹");
 				shi--;
 			}
 			Know = 0;
@@ -513,26 +513,26 @@ void danrenplay() {
 //      Sleep(1000);
 	}
 	printf("\n");
-	printf("ÓÖÀ´ÁËÒ»Î»ÌôÕ½Õß...\n");
+	printf("åˆæ¥äº†ä¸€ä½æŒ‘æˆ˜è€…...\n");
 	Sleep(1000);
 	int x;
 	while (1) {
-		printf("×¼±¸ºÃ²ÎÓë¶ñÄ§µÄÓÎÏ·Âğ£¿Ê¤Õß´ø×ß½±½ğ£¬°ÜÕß½«»áÔÚ´Ë³¤Ãß\n1.ºÃµÄ\n2.Ã»ÎÊÌâ\n");
+		printf("å‡†å¤‡å¥½å‚ä¸æ¶é­”çš„æ¸¸æˆå—ï¼Ÿèƒœè€…å¸¦èµ°å¥–é‡‘ï¼Œè´¥è€…å°†ä¼šåœ¨æ­¤é•¿çœ \n1.å¥½çš„\n2.æ²¡é—®é¢˜\n");
 		scanf("%d", &x);
 		if (x == 1 || x == 2) {
 			break;
 		}
-		printf("ÊäÈë²»ºÏ·¨\n");
+		printf("è¾“å…¥ä¸åˆæ³•\n");
 		Sleep(1145);
 		system("cls");
 	}
 	while (1) {
-		printf("ÄãÇå³şÎÒÃÇµÄ¹æÔòÂğ£¿\n1.Çå³ş\n2.²»Çå³ş\n");
+		printf("ä½ æ¸…æ¥šæˆ‘ä»¬çš„è§„åˆ™å—ï¼Ÿ\n1.æ¸…æ¥š\n2.ä¸æ¸…æ¥š\n");
 		scanf("%d", &x);
 		if (x == 1 || x == 2) {
 			break;
 		}
-		printf("ÊäÈë²»ºÏ·¨\n");
+		printf("è¾“å…¥ä¸åˆæ³•\n");
 		Sleep(1145);
 		system("cls");
 	}
@@ -544,36 +544,36 @@ void danrenplay() {
 			Sleep(1000);
 		}
 		printf("\n");
-		printf("¹æÔò:\n");
-		printf("ÄãºÍ¶ñÄ§¶¼¸÷ÓĞ6µãÉúÃü\n") ;
-		printf("Ã¿Ò»»ØºÏ¿ªÊ¼Ç°£¬Äã½«ÖªµÀÒ»¹²ÓĞ¼¸·¢Êµµ¯£¬¼¸·¢¿Õµ¯£¬Í¬Ê±Ë«·½¶¼½«»ñµÃ4¸öµÀ¾ß×÷Îª²¹¸ø£¨ÉÏÏŞÎª8¸ö£©\n");
-		printf("Ã¿Ò»»ØºÏ£¬Äã¿ÉÒÔÑ¡Ôñ¶Ô×Ô¼º¿ªÇ¹£¬¶Ô¶ñÄ§¿ªÇ¹»òÕßÊ¹ÓÃµÀ¾ß\n");
-		printf("Èç¹ûÄã¶Ô×Ô¼º¿ªÇ¹£¬ÈôÎª¿Õµ¯£¬Ôò¿ÉÒÔ¼ÌĞøĞĞ¶¯£¬·ñÔò£¬Í£Ö¹ĞĞ¶¯\n");
-		printf("Èç¹ûÄã¶Ô¶ñÄ§¿ªÇ¹£¬ÎŞÂÛÈçºÎ£¬¶¼½«Í£Ö¹ĞĞ¶¯\n");
-		printf("µÀ¾ßÒ»ÀÀ£º\n");
-		printf("·Å´ó¾µ£º¿ÉÒÔÖªµÀÏÂÒ»·¢×Óµ¯ÊÇ¿Õµ¯»¹ÊÇÊµµ¯\n");
-		printf("ÊÖîí£ºÔö¼ÓÒ»´Î±¾»ØºÏµÄĞĞ¶¯´ÎÊı\n");
-		printf("Ğ¡µ¶£ºÈôÏÂÒ»·¢×Óµ¯ÎªÊµµ¯£¬ÔòÉËº¦+1\n");
-		printf("ÑÌ£º¿ÉÒÔ»Ø¸´1µãÌåÁ¦\n");
-		printf("ÒûÁÏ£º¿ÉÒÔÍËÒ»·¢×Óµ¯\n");
+		printf("è§„åˆ™:\n");
+		printf("ä½ å’Œæ¶é­”éƒ½å„æœ‰6ç‚¹ç”Ÿå‘½\n") ;
+		printf("æ¯ä¸€å›åˆå¼€å§‹å‰ï¼Œä½ å°†çŸ¥é“ä¸€å…±æœ‰å‡ å‘å®å¼¹ï¼Œå‡ å‘ç©ºå¼¹ï¼ŒåŒæ—¶åŒæ–¹éƒ½å°†è·å¾—4ä¸ªé“å…·ä½œä¸ºè¡¥ç»™ï¼ˆä¸Šé™ä¸º8ä¸ªï¼‰\n");
+		printf("æ¯ä¸€å›åˆï¼Œä½ å¯ä»¥é€‰æ‹©å¯¹è‡ªå·±å¼€æªï¼Œå¯¹æ¶é­”å¼€æªæˆ–è€…ä½¿ç”¨é“å…·\n");
+		printf("å¦‚æœä½ å¯¹è‡ªå·±å¼€æªï¼Œè‹¥ä¸ºç©ºå¼¹ï¼Œåˆ™å¯ä»¥ç»§ç»­è¡ŒåŠ¨ï¼Œå¦åˆ™ï¼Œåœæ­¢è¡ŒåŠ¨\n");
+		printf("å¦‚æœä½ å¯¹æ¶é­”å¼€æªï¼Œæ— è®ºå¦‚ä½•ï¼Œéƒ½å°†åœæ­¢è¡ŒåŠ¨\n");
+		printf("é“å…·ä¸€è§ˆï¼š\n");
+		printf("æ”¾å¤§é•œï¼šå¯ä»¥çŸ¥é“ä¸‹ä¸€å‘å­å¼¹æ˜¯ç©ºå¼¹è¿˜æ˜¯å®å¼¹\n");
+		printf("æ‰‹é“ï¼šå¢åŠ ä¸€æ¬¡æœ¬å›åˆçš„è¡ŒåŠ¨æ¬¡æ•°\n");
+		printf("å°åˆ€ï¼šè‹¥ä¸‹ä¸€å‘å­å¼¹ä¸ºå®å¼¹ï¼Œåˆ™ä¼¤å®³+1\n");
+		printf("çƒŸï¼šå¯ä»¥å›å¤1ç‚¹ä½“åŠ›\n");
+		printf("é¥®æ–™ï¼šå¯ä»¥é€€ä¸€å‘å­å¼¹\n");
 		system("pause");
 		system("cls");
 	}
 
-	printf("ºÃ°É\n");
+	printf("å¥½å§\n");
 	Sleep(1145);
-	printf("ÓÎÏ·½«Òª¿ªÊ¼ÁËÅ¶\n");
+	printf("æ¸¸æˆå°†è¦å¼€å§‹äº†å“¦\n");
 	Sleep(1145);
 	system("cls");
 	Play();
 }
 void IsOver_duo() {
 	if (Your <= 0) {
-		printf("Íæ¼ÒBÓ®ÁË\nÍæ¼ÒB»ñµÃÁË½±½ğ$%.2lf\n", Yourmoney);
+		printf("ç©å®¶Bèµ¢äº†\nç©å®¶Bè·å¾—äº†å¥–é‡‘$%.2lf\n", Yourmoney);
 		system("pause");
 		exit(0);
 	} else if (Other <= 0) {
-		printf("Íæ¼ÒAÓ®ÁË\nÍæ¼ÒA»ñµÃÁË½±½ğ$%.2lf\n", Yourmoney);
+		printf("ç©å®¶Aèµ¢äº†\nç©å®¶Aè·å¾—äº†å¥–é‡‘$%.2lf\n", Yourmoney);
 		system("pause");
 		exit(0);
 	}
@@ -583,7 +583,7 @@ void build_gun_duo() {
 	kong = Rand(1, 4);
 	shi = Rand(1, 4);
 	qlen = 0;
-	printf("%d·¢Êµµ¯,%d·¢¿Õµ¯\n", shi, kong);
+	printf("%då‘å®å¼¹,%då‘ç©ºå¼¹\n", shi, kong);
 	int a1 = kong, a2 = shi;
 	for (int i = 1; i <= kong + shi; i++) {
 //      Sleep(50);
@@ -597,7 +597,7 @@ void build_gun_duo() {
 		}
 	}
 	int maxn = min(2, 8 - daojulen);
-	printf("Íæ¼ÒA»ñµÃÁË%d¸öµÀ¾ß:\n", maxn);
+	printf("ç©å®¶Aè·å¾—äº†%dä¸ªé“å…·:\n", maxn);
 	daojulen += maxn;
 	for (int i = 1; i <= maxn; i++) {
 //      Sleep(50);
@@ -610,7 +610,7 @@ void build_gun_duo() {
 	}
 	printf("\n");
 	maxn = min(2, 8 - daojulen1);
-	printf("Íæ¼ÒB»ñµÃÁË%d¸öµÀ¾ß:\n", maxn);
+	printf("ç©å®¶Bè·å¾—äº†%dä¸ªé“å…·:\n", maxn);
 	daojulen1 += maxn;
 	for (int i = 1; i <= maxn; i++) {
 		int kkk = Rand(0, 4);
@@ -627,44 +627,44 @@ void build_gun_duo() {
 void Timeyou_duo() {
 	int x;
 	while (1) {
-		printf("Íæ¼ÒAµÄÉúÃü:%d/4\nÍæ¼ÒBµÄÉúÃü:%d/4\n", Your, Other);
-		printf("Ê£ÓàÊµµ¯Êı:%d    Ê£Óà¿Õµ¯Êı:%d\n", shi, kong);
-		printf("Íæ¼ÒAÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+		printf("ç©å®¶Açš„ç”Ÿå‘½:%d/4\nç©å®¶Bçš„ç”Ÿå‘½:%d/4\n", Your, Other);
+		printf("å‰©ä½™å®å¼¹æ•°:%d    å‰©ä½™ç©ºå¼¹æ•°:%d\n", shi, kong);
+		printf("ç©å®¶Aç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 		for (int i = 0; i <= 4; i++) {
 			cout << daojuname[i];
 			printf("%d", daoju[i]);
-			printf("¸ö");
+			printf("ä¸ª");
 			if (i != 4) {
 				printf(",");
 			}
 		}
 		printf("\n");
-		printf("Íæ¼ÒBÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+		printf("ç©å®¶Bç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 		for (int i = 0; i <= 4; i++) {
 			cout << daojuname[i];
 			printf("%d", daoju1[i]);
-			printf("¸ö");
+			printf("ä¸ª");
 			if (i != 4) {
 				printf(",");
 			}
 		}
 		printf("\n");
-		printf("ÏÖÔÚÊÇÍæ¼ÒAµÄ»ØºÏ\n");
-		printf("Íæ¼ÒAÒª\n1.ÏòÍæ¼ÒB¿ªÇ¹\n2.Ïò×Ô¼º¿ªÇ¹\n");
+		printf("ç°åœ¨æ˜¯ç©å®¶Açš„å›åˆ\n");
+		printf("ç©å®¶Aè¦\n1.å‘ç©å®¶Bå¼€æª\n2.å‘è‡ªå·±å¼€æª\n");
 		for (int i = 0; i <= 4; i++) {
-			printf("%d.Ê¹ÓÃ", i + 3);
+			printf("%d.ä½¿ç”¨", i + 3);
 			cout << daojuname[i] << '\n';
 		}
 		scanf("%d", &x);
 		if (1 <= x && x <= 7) {
 			break;
 		}
-		printf("ÊäÈë²»ºÏ·¨\n");
+		printf("è¾“å…¥ä¸åˆæ³•\n");
 		Sleep(1145);
 		system("cls");
 	}
 	if (x == 1) {
-		printf("Íæ¼ÒA¾ö¶¨ÏòÍæ¼ÒB¿ªÇ¹");
+		printf("ç©å®¶Aå†³å®šå‘ç©å®¶Bå¼€æª");
 		T++;
 		wait();
 		if (q[qlen] == 2) {
@@ -672,10 +672,10 @@ void Timeyou_duo() {
 			kong--;
 			qlen--;
 			Hurt = 1;
-			printf("ÊÇ¿Õµ¯\n");
+			printf("æ˜¯ç©ºå¼¹\n");
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
-				printf("ÒòÎªÍæ¼ÒAÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºç©å®¶Aä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
@@ -687,26 +687,26 @@ void Timeyou_duo() {
 			qlen--;
 			Other -= Hurt;
 			Hurt = 1;
-			printf("ÊÇÊµµ¯\n");
+			printf("æ˜¯å®å¼¹\n");
 			Sleep(500);
 			IsOver_duo();
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
 				Yourmoney += 1000.0;
-				printf("ÒòÎªÍæ¼ÒAÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºç©å®¶Aä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
 		}
 	} else if (x == 2) {
-		printf("Íæ¼ÒA¾ö¶¨Ïò×Ô¼º¿ªÇ¹");
+		printf("ç©å®¶Aå†³å®šå‘è‡ªå·±å¼€æª");
 		wait();
 		if (q[qlen] == 2) {
 			Yourmoney += (double)(2000.0 * (Hurt * 1.0) * (1 + (double)(kong) * 1.0 / (double)(shi + kong)));
 			kong--;
 			qlen--;
 			Hurt = 1;
-			printf("ÊÇ¿Õµ¯\n");
+			printf("æ˜¯ç©ºå¼¹\n");
 		} else {
 			Yourmoney += 5000.0 * (1 + (double)(shi) * 1.0 / (double)(shi + kong));
 			T++;
@@ -714,33 +714,33 @@ void Timeyou_duo() {
 			qlen--;
 			Your -= Hurt;
 			Hurt = 1;
-			printf("ÊÇÊµµ¯\n");
+			printf("æ˜¯å®å¼¹\n");
 			Sleep(500);
 			IsOver_duo();
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
-				printf("ÒòÎªÍæ¼ÒAÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºç©å®¶Aä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
 		}
-	} else if (x == 3) { //{"·Å´ó¾µ","ÊÖîí","Ğ¡µ¶","ÑÌ","ÒûÁÏ"};
+	} else if (x == 3) { //{"æ”¾å¤§é•œ","æ‰‹é“","å°åˆ€","çƒŸ","é¥®æ–™"};
 		if (daoju[0]) {
 			daoju[0]--;
 			daojulen--;
-			printf("Íæ¼ÒAÊ¹ÓÃÁË·Å´ó¾µ\n");
+			printf("ç©å®¶Aä½¿ç”¨äº†æ”¾å¤§é•œ\n");
 			wait();
-			printf("\nÍæ¼ÒA¿´µ½ÁË");
+			printf("\nç©å®¶Açœ‹åˆ°äº†");
 			if (q[qlen] == 1) {
-				printf("Êµµ¯\n");
+				printf("å®å¼¹\n");
 				Yourmoney += 2500.0;
 			} else {
-				printf("¿Õµ¯\n");
+				printf("ç©ºå¼¹\n");
 			}
 			Sleep(500);
 			printf("\n");
 		} else {
-			printf("Íæ¼ÒAÏÖÔÚÃ»ÓĞ·Å´ó¾µ\n");
+			printf("ç©å®¶Aç°åœ¨æ²¡æœ‰æ”¾å¤§é•œ\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -749,16 +749,16 @@ void Timeyou_duo() {
 			if (!shoukao_you) {
 				daoju[1]--;
 				daojulen--;
-				printf("Íæ¼ÒAÊ¹ÓÃÁËÊÖîí\n");
-				printf("Íæ¼ÒA»ñµÃÁËÁ¬¿ªÁ½Ç¹µÄ»ú»á\n");
+				printf("ç©å®¶Aä½¿ç”¨äº†æ‰‹é“\n");
+				printf("ç©å®¶Aè·å¾—äº†è¿å¼€ä¸¤æªçš„æœºä¼š\n");
 				shoukao_you = 1;
 			} else {
-				printf("Íæ¼ÒAÒÑ¾­ÓÃ¹ıÊÖîíÁË\n");
+				printf("ç©å®¶Aå·²ç»ç”¨è¿‡æ‰‹é“äº†\n");
 			}
 			Sleep(1145);
 			system("cls");
 		} else {
-			printf("Íæ¼ÒAÏÖÔÚÃ»ÓĞÊÖîí\n");
+			printf("ç©å®¶Aç°åœ¨æ²¡æœ‰æ‰‹é“\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -767,17 +767,17 @@ void Timeyou_duo() {
 			if (Hurt == 1) {
 				daoju[2]--;
 				daojulen--;
-				printf("Íæ¼ÒAÊ¹ÓÃÁËĞ¡µ¶\n");
-				printf("ÈôÏÂÒ»·¢ÎªÊµµ¯ÔòÉËº¦+1\n");
+				printf("ç©å®¶Aä½¿ç”¨äº†å°åˆ€\n");
+				printf("è‹¥ä¸‹ä¸€å‘ä¸ºå®å¼¹åˆ™ä¼¤å®³+1\n");
 				Yourmoney += 500.0;
 				Hurt = 2;
 			} else {
-				printf("Íæ¼ÒAÒÑ¾­ÓÃ¹ıĞ¡µ¶ÁË\n");
+				printf("ç©å®¶Aå·²ç»ç”¨è¿‡å°åˆ€äº†\n");
 			}
 			Sleep(1145);
 			system("cls");
 		} else {
-			printf("Íæ¼ÒAÏÖÔÚÃ»ÓĞĞ¡µ¶\n");
+			printf("ç©å®¶Aç°åœ¨æ²¡æœ‰å°åˆ€\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -786,16 +786,16 @@ void Timeyou_duo() {
 			if (Your ^ 4) {
 				daoju[3]--;
 				daojulen--;
-				printf("Íæ¼ÒAÊ¹ÓÃÁËÑÌ\n");
-				printf("Íæ¼ÒA»Ø¸´ÁËÒ»µãÉúÃü\n");
+				printf("ç©å®¶Aä½¿ç”¨äº†çƒŸ\n");
+				printf("ç©å®¶Aå›å¤äº†ä¸€ç‚¹ç”Ÿå‘½\n");
 				Yourmoney += 500.0;
 				Your++;
 			} else {
-				printf("Íæ¼ÒAÏÖÔÚ²»ĞèÒªÑÌ\n");
+				printf("ç©å®¶Aç°åœ¨ä¸éœ€è¦çƒŸ\n");
 			}
 			Sleep(1145);
 		} else {
-			printf("Íæ¼ÒAÏÖÔÚÃ»ÓĞÑÌ\n");
+			printf("ç©å®¶Aç°åœ¨æ²¡æœ‰çƒŸ\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -803,22 +803,22 @@ void Timeyou_duo() {
 		if (daoju[4]) {
 			daoju[4]--;
 			daojulen--;
-			printf("Íæ¼ÒAÊ¹ÓÃÁËÒûÁÏ\n");
+			printf("ç©å®¶Aä½¿ç”¨äº†é¥®æ–™\n");
 			wait();
 			printf("\n");
-			printf("Íæ¼ÒAÍËÁËÒ»·¢");
+			printf("ç©å®¶Aé€€äº†ä¸€å‘");
 			if (q[qlen] == 2) {
-				printf("¿Õµ¯");
+				printf("ç©ºå¼¹");
 				kong--;
 			} else {
-				printf("Êµµ¯");
+				printf("å®å¼¹");
 				Yourmoney += 500.0;
 				shi--;
 			}
 			qlen--;
 			Sleep(500);
 		} else {
-			printf("Íæ¼ÒAÏÖÔÚÃ»ÓĞÒûÁÏ\n");
+			printf("ç©å®¶Aç°åœ¨æ²¡æœ‰é¥®æ–™\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -829,44 +829,44 @@ void Timeyou_duo() {
 void Timeother_duo() {
 	int x;
 	while (1) {
-		printf("Íæ¼ÒAµÄÉúÃü:%d/4\nÍæ¼ÒBµÄÉúÃü:%d/4\n", Your, Other);
-		printf("Ê£ÓàÊµµ¯Êı:%d    Ê£Óà¿Õµ¯Êı:%d\n", shi, kong);
-		printf("Íæ¼ÒAÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+		printf("ç©å®¶Açš„ç”Ÿå‘½:%d/4\nç©å®¶Bçš„ç”Ÿå‘½:%d/4\n", Your, Other);
+		printf("å‰©ä½™å®å¼¹æ•°:%d    å‰©ä½™ç©ºå¼¹æ•°:%d\n", shi, kong);
+		printf("ç©å®¶Aç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 		for (int i = 0; i <= 4; i++) {
 			cout << daojuname[i];
 			printf("%d", daoju[i]);
-			printf("¸ö");
+			printf("ä¸ª");
 			if (i != 4) {
 				printf(",");
 			}
 		}
 		printf("\n");
-		printf("Íæ¼ÒBÏÖÔÚÓµÓĞµÄµÀ¾ß:\n");
+		printf("ç©å®¶Bç°åœ¨æ‹¥æœ‰çš„é“å…·:\n");
 		for (int i = 0; i <= 4; i++) {
 			cout << daojuname[i];
 			printf("%d", daoju1[i]);
-			printf("¸ö");
+			printf("ä¸ª");
 			if (i != 4) {
 				printf(",");
 			}
 		}
 		printf("\n");
-		printf("ÏÖÔÚÊÇÍæ¼ÒBµÄ»ØºÏ\n");
-		printf("Íæ¼ÒBÒª\n1.ÏòÍæ¼ÒA¿ªÇ¹\n2.Ïò×Ô¼º¿ªÇ¹\n");
+		printf("ç°åœ¨æ˜¯ç©å®¶Bçš„å›åˆ\n");
+		printf("ç©å®¶Bè¦\n1.å‘ç©å®¶Aå¼€æª\n2.å‘è‡ªå·±å¼€æª\n");
 		for (int i = 0; i <= 4; i++) {
-			printf("%d.Ê¹ÓÃ", i + 3);
+			printf("%d.ä½¿ç”¨", i + 3);
 			cout << daojuname[i] << '\n';
 		}
 		scanf("%d", &x);
 		if (1 <= x && x <= 7) {
 			break;
 		}
-		printf("ÊäÈë²»ºÏ·¨\n");
+		printf("è¾“å…¥ä¸åˆæ³•\n");
 		Sleep(1145);
 		system("cls");
 	}
 	if (x == 1) {
-		printf("Íæ¼ÒB¾ö¶¨ÏòÍæ¼ÒA¿ªÇ¹");
+		printf("ç©å®¶Bå†³å®šå‘ç©å®¶Aå¼€æª");
 		T++;
 		wait();
 		if (q[qlen] == 2) {
@@ -874,10 +874,10 @@ void Timeother_duo() {
 			kong--;
 			qlen--;
 			Hurt = 1;
-			printf("ÊÇ¿Õµ¯\n");
+			printf("æ˜¯ç©ºå¼¹\n");
 			if (shoukaoemo == 1) {
 				shoukaoemo = 0;
-				printf("ÒòÎªÍæ¼ÒBÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºç©å®¶Bä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
@@ -889,26 +889,26 @@ void Timeother_duo() {
 			qlen--;
 			Your -= Hurt;
 			Hurt = 1;
-			printf("ÊÇÊµµ¯\n");
+			printf("æ˜¯å®å¼¹\n");
 			Sleep(500);
 			IsOver_duo();
 			if (shoukaoemo == 1) {
 				shoukaoemo = 0;
 				Yourmoney += 1000.0;
-				printf("ÒòÎªÍæ¼ÒBÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºç©å®¶Bä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
 		}
 	} else if (x == 2) {
-		printf("Íæ¼ÒB¾ö¶¨Ïò×Ô¼º¿ªÇ¹");
+		printf("ç©å®¶Bå†³å®šå‘è‡ªå·±å¼€æª");
 		wait();
 		if (q[qlen] == 2) {
 			Yourmoney += (double)(2000.0 * (Hurt * 1.0) * (1 + (double)(kong) * 1.0 / (double)(shi + kong)));
 			kong--;
 			qlen--;
 			Hurt = 1;
-			printf("ÊÇ¿Õµ¯\n");
+			printf("æ˜¯ç©ºå¼¹\n");
 		} else {
 			Yourmoney += 5000.0 * (1 + (double)(shi) * 1.0 / (double)(shi + kong));
 			T++;
@@ -916,33 +916,33 @@ void Timeother_duo() {
 			qlen--;
 			Other -= Hurt;
 			Hurt = 1;
-			printf("ÊÇÊµµ¯\n");
+			printf("æ˜¯å®å¼¹\n");
 			Sleep(500);
 			IsOver_duo();
 			if (shoukao_you == 1) {
 				shoukao_you = 0;
-				printf("ÒòÎªÍæ¼ÒBÊ¹ÓÃÁËÊÖîí£¬ËùÒÔ¿ÉÒÔÔÙÀ´Ò»´Î\n");
+				printf("å› ä¸ºç©å®¶Bä½¿ç”¨äº†æ‰‹é“ï¼Œæ‰€ä»¥å¯ä»¥å†æ¥ä¸€æ¬¡\n");
 				Sleep(500);
 				T--;
 			}
 		}
-	} else if (x == 3) { //{"·Å´ó¾µ","ÊÖîí","Ğ¡µ¶","ÑÌ","ÒûÁÏ"};
+	} else if (x == 3) { //{"æ”¾å¤§é•œ","æ‰‹é“","å°åˆ€","çƒŸ","é¥®æ–™"};
 		if (daoju1[0]) {
 			daoju1[0]--;
 			daojulen1--;
-			printf("Íæ¼ÒBÊ¹ÓÃÁË·Å´ó¾µ\n");
+			printf("ç©å®¶Bä½¿ç”¨äº†æ”¾å¤§é•œ\n");
 			wait();
-			printf("\nÍæ¼ÒB¿´µ½ÁË");
+			printf("\nç©å®¶Bçœ‹åˆ°äº†");
 			if (q[qlen] == 1) {
-				printf("Êµµ¯\n");
+				printf("å®å¼¹\n");
 				Yourmoney += 2500.0;
 			} else {
-				printf("¿Õµ¯\n");
+				printf("ç©ºå¼¹\n");
 			}
 			Sleep(500);
 			printf("\n");
 		} else {
-			printf("Íæ¼ÒBÏÖÔÚÃ»ÓĞ·Å´ó¾µ\n");
+			printf("ç©å®¶Bç°åœ¨æ²¡æœ‰æ”¾å¤§é•œ\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -951,16 +951,16 @@ void Timeother_duo() {
 			if (!shoukaoemo) {
 				daoju1[1]--;
 				daojulen1--;
-				printf("Íæ¼ÒBÊ¹ÓÃÁËÊÖîí\n");
-				printf("Íæ¼ÒB»ñµÃÁËÁ¬¿ªÁ½Ç¹µÄ»ú»á\n");
+				printf("ç©å®¶Bä½¿ç”¨äº†æ‰‹é“\n");
+				printf("ç©å®¶Bè·å¾—äº†è¿å¼€ä¸¤æªçš„æœºä¼š\n");
 				shoukaoemo = 1;
 			} else {
-				printf("Íæ¼ÒBÒÑ¾­ÓÃ¹ıÊÖîíÁË\n");
+				printf("ç©å®¶Bå·²ç»ç”¨è¿‡æ‰‹é“äº†\n");
 			}
 			Sleep(1145);
 			system("cls");
 		} else {
-			printf("Íæ¼ÒBÏÖÔÚÃ»ÓĞÊÖîí\n");
+			printf("ç©å®¶Bç°åœ¨æ²¡æœ‰æ‰‹é“\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -969,17 +969,17 @@ void Timeother_duo() {
 			if (Hurt == 1) {
 				daoju1[2]--;
 				daojulen1--;
-				printf("Íæ¼ÒBÊ¹ÓÃÁËĞ¡µ¶\n");
-				printf("ÈôÏÂÒ»·¢ÎªÊµµ¯ÔòÉËº¦+1\n");
+				printf("ç©å®¶Bä½¿ç”¨äº†å°åˆ€\n");
+				printf("è‹¥ä¸‹ä¸€å‘ä¸ºå®å¼¹åˆ™ä¼¤å®³+1\n");
 				Yourmoney += 500.0;
 				Hurt = 2;
 			} else {
-				printf("Íæ¼ÒBÒÑ¾­ÓÃ¹ıĞ¡µ¶ÁË\n");
+				printf("ç©å®¶Bå·²ç»ç”¨è¿‡å°åˆ€äº†\n");
 			}
 			Sleep(1145);
 			system("cls");
 		} else {
-			printf("Íæ¼ÒBÏÖÔÚÃ»ÓĞĞ¡µ¶\n");
+			printf("ç©å®¶Bç°åœ¨æ²¡æœ‰å°åˆ€\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -988,16 +988,16 @@ void Timeother_duo() {
 			if (Other ^ 4) {
 				daoju1[3]--;
 				daojulen1--;
-				printf("Íæ¼ÒBÊ¹ÓÃÁËÑÌ\n");
-				printf("Íæ¼ÒB»Ø¸´ÁËÒ»µãÉúÃü\n");
+				printf("ç©å®¶Bä½¿ç”¨äº†çƒŸ\n");
+				printf("ç©å®¶Bå›å¤äº†ä¸€ç‚¹ç”Ÿå‘½\n");
 				Yourmoney += 500.0;
 				Other++;
 			} else {
-				printf("Íæ¼ÒBÏÖÔÚ²»ĞèÒªÑÌ\n");
+				printf("ç©å®¶Bç°åœ¨ä¸éœ€è¦çƒŸ\n");
 			}
 			Sleep(1145);
 		} else {
-			printf("Íæ¼ÒBÏÖÔÚÃ»ÓĞÑÌ\n");
+			printf("ç©å®¶Bç°åœ¨æ²¡æœ‰çƒŸ\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -1005,22 +1005,22 @@ void Timeother_duo() {
 		if (daoju1[4]) {
 			daoju1[4]--;
 			daojulen1--;
-			printf("Íæ¼ÒBÊ¹ÓÃÁËÒûÁÏ\n");
+			printf("ç©å®¶Bä½¿ç”¨äº†é¥®æ–™\n");
 			wait();
 			printf("\n");
-			printf("Íæ¼ÒBÍËÁËÒ»·¢");
+			printf("ç©å®¶Bé€€äº†ä¸€å‘");
 			if (q[qlen] == 2) {
-				printf("¿Õµ¯");
+				printf("ç©ºå¼¹");
 				kong--;
 			} else {
-				printf("Êµµ¯");
+				printf("å®å¼¹");
 				Yourmoney += 500.0;
 				shi--;
 			}
 			qlen--;
 			Sleep(500);
 		} else {
-			printf("Íæ¼ÒBÏÖÔÚÃ»ÓĞÒûÁÏ\n");
+			printf("ç©å®¶Bç°åœ¨æ²¡æœ‰é¥®æ–™\n");
 			Sleep(1145);
 			system("cls");
 		}
@@ -1045,15 +1045,16 @@ void duorenplay() {
 	}
 }
 int main() {
+	SetConsoleOutputCP(65001);
 	srand(time(0));
 	int x;
 	while (1) {
-		printf("ÇëÑ¡ÔñÄãÏëÒªµÄÄ£Ê½£º\n1.µ¥ÈË\n2.Ë«ÈË£¨´ËÄ£Ê½ÖĞ£¬ÉúÃüÖµÎª4£¬µÀ¾ß²¹¸øÎª2£©\n");
+		printf("è¯·é€‰æ‹©ä½ æƒ³è¦çš„æ¨¡å¼ï¼š\n1.å•äºº\n2.åŒäººï¼ˆæ­¤æ¨¡å¼ä¸­ï¼Œç”Ÿå‘½å€¼ä¸º4ï¼Œé“å…·è¡¥ç»™ä¸º2ï¼‰\n");
 		scanf("%d", &x);
 		if (x == 1 || x == 2) {
 			break;
 		}
-		printf("ÊäÈë²»ºÏ·¨\n");
+		printf("è¾“å…¥ä¸åˆæ³•\n");
 		Sleep(1145);
 		system("cls");
 	}

@@ -51,7 +51,6 @@ string now_passhash;
 int IsLogFlag=0;
 string buf;
 int acin;
-int testuserflag=false;
 long long Q,GG;
 HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE); //color clean-first
 
@@ -1627,7 +1626,6 @@ void EnsureSettingsFile()
 	WriteDefaultIfMissing("general","fast_start","0");
 	//点窗口右上角 X 时的行为: normal(正常关闭) / smallest(最小化) / under(最小化到托盘)
 	WriteDefaultIfMissing("general","after_close","normal");
-	WriteDefaultIfMissing("account","trial_flag","0");
 	WriteDefaultIfMissing("account","auto_login_flag","0");
 	WriteDefaultIfMissing("update","last_check","0");
 	//1.1.3 开发期用过的旧键名, 已经改成 is_vkb, 顺手清掉(传 NULL 表示删除这个键)
@@ -1637,6 +1635,8 @@ void EnsureSettingsFile()
 	//1.1.4 开发期首次向导里短暂用过 start_mode 这个名字, 已经统一成 start_way(和设置中心一致),
 	//这里把残留的旧键清掉, 免得以后有人看到两个键不知道该信哪个
 	WritePrivateProfileStringA("general","start_mode",NULL,settingsFile.c_str());
+	//1.2.1 起移除了试用/访客账号功能, 旧标记顺手清掉
+	WritePrivateProfileStringA("account","trial_flag",NULL,settingsFile.c_str());
 }
 
 //删掉 1.1.3 之前散落的那几个小配置文件, 内容已经并入 settings.ini
@@ -1677,8 +1677,6 @@ void ReadVariable()
 	g_isVKB=(GetSetting("general","is_vkb","0")=="1")?1:0;
 
 	//------ 账号相关 ------
-	testuserflag=(GetSetting("account","trial_flag","0")=="1");
-
 	lastuserflag=(GetSetting("account","auto_login_flag","0")=="1");
 	lastusername=GetSetting("account","auto_login_user","");
 	lastpasshash=GetSetting("account","auto_login_hash","");

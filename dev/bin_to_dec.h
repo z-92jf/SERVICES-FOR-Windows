@@ -26,3 +26,9 @@
 #include "common.h"
 
 void bin_to_dec(); //进制转换归总函数
+
+//底层函数(不弹界面, 命令行模式等也会直接调):
+//  pzs = 任意进制串 -> 十进制(大小写都认; 不认识的字符直接忽略, 调用方自己先校验)
+//  szp = 十进制 -> 任意进制(结果用大写字母)
+long long pzs(int p,string s);
+string szp(int p,long long n);

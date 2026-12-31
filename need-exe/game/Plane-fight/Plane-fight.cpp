@@ -21,7 +21,7 @@
 #include<conio.h>
 #include<time.h>
 #include<string>
-#include <fstream>  // ÓÃÓÚÎÄ¼ş²Ù×÷
+#include <fstream>  // ç”¨äºæ–‡ä»¶æ“ä½œ
 using namespace std;
 
 /*=============== all the structures ===============*/
@@ -53,7 +53,7 @@ void HideCursor()
 	SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &cursor_info);
 }
 
-//°ÑµÚyĞĞ£¬[x1, x2) Ö®¼äµÄ×ø±êÌî³äÎª ch
+//æŠŠç¬¬yè¡Œï¼Œ[x1, x2) ä¹‹é—´çš„åæ ‡å¡«å……ä¸º ch
 void drawRow(int y, int x1, int x2, char ch)
 {
 	SetPos(x1,y);
@@ -61,7 +61,7 @@ void drawRow(int y, int x1, int x2, char ch)
 		cout<<ch;
 }
 
-//ÔÚa, b ×İ×ø±êÏàÍ¬µÄÇ°ÌáÏÂ£¬°Ñ×ø±ê [a, b] Ö®¼äÌî³äÎª ch
+//åœ¨a, b çºµåæ ‡ç›¸åŒçš„å‰æä¸‹ï¼ŒæŠŠåæ ‡ [a, b] ä¹‹é—´å¡«å……ä¸º ch
 void drawRow(COORD a, COORD b, char ch)
 {
 	if(a.Y == b.Y)
@@ -69,12 +69,12 @@ void drawRow(COORD a, COORD b, char ch)
 	else
 	{
 		SetPos(0, 25);
-		cout<<"error code 01£ºÎŞ·¨Ìî³äĞĞ£¬ÒòÎªÁ½¸ö×ø±êµÄ×İ×ø±ê(x)²»ÏàµÈ";
+		cout<<"error code 01ï¼šæ— æ³•å¡«å……è¡Œï¼Œå› ä¸ºä¸¤ä¸ªåæ ‡çš„çºµåæ ‡(x)ä¸ç›¸ç­‰";
 		system("pause");
 	}
 }
 
-//°ÑµÚxÁĞ£¬[y1, y2] Ö®¼äµÄ×ø±êÌî³äÎª ch
+//æŠŠç¬¬xåˆ—ï¼Œ[y1, y2] ä¹‹é—´çš„åæ ‡å¡«å……ä¸º ch
 void drawCol(int x, int y1, int y2, char ch)
 {
 	int y=y1;
@@ -86,7 +86,7 @@ void drawCol(int x, int y1, int y2, char ch)
 	}
 }
 
-//ÔÚa, b ºá×ø±êÏàÍ¬µÄÇ°ÌáÏÂ£¬°Ñ×ø±ê [a, b] Ö®¼äÌî³äÎª ch
+//åœ¨a, b æ¨ªåæ ‡ç›¸åŒçš„å‰æä¸‹ï¼ŒæŠŠåæ ‡ [a, b] ä¹‹é—´å¡«å……ä¸º ch
 void drawCol(COORD a, COORD b, char ch)
 {
 	if(a.X == b.X)
@@ -94,12 +94,12 @@ void drawCol(COORD a, COORD b, char ch)
 	else
 	{
 		SetPos(0, 25);
-		cout<<"error code 02£ºÎŞ·¨Ìî³äÁĞ£¬ÒòÎªÁ½¸ö×ø±êµÄºá×ø±ê(y)²»ÏàµÈ";
+		cout<<"error code 02ï¼šæ— æ³•å¡«å……åˆ—ï¼Œå› ä¸ºä¸¤ä¸ªåæ ‡çš„æ¨ªåæ ‡(y)ä¸ç›¸ç­‰";
 		system("pause");
 	}
 }
 
-//×óÉÏ½Ç×ø±ê¡¢ÓÒÏÂ½Ç×ø±ê¡¢ÓÃrowÌî³äĞĞ¡¢ÓÃcolÌî³äÁĞ
+//å·¦ä¸Šè§’åæ ‡ã€å³ä¸‹è§’åæ ‡ã€ç”¨rowå¡«å……è¡Œã€ç”¨colå¡«å……åˆ—
 void drawFrame(COORD a, COORD  b, char row, char col)
 {
 	drawRow(a.Y, a.X+1, b.X-1, row);
@@ -130,27 +130,27 @@ void drawPlaying()
 	drawFrame(49, 9, 79, 20, '-', '|');//	draw operate frame
 	drawFrame(49, 20, 79, 24, '-', '|');//	draw other message frame
 	SetPos(52, 6);
-	cout<<"µÃ·Ö£º";
+	cout<<"å¾—åˆ†ï¼š";
 	SetPos(52, 7);
-	cout<<"³ÆºÅ£º";
+	cout<<"ç§°å·ï¼š";
 	SetPos(52,10);
-	cout<<"²Ù×÷·½Ê½£º";
+	cout<<"æ“ä½œæ–¹å¼ï¼š";
 	SetPos(52,12);
-	cout<<" a,s,d,w ¿ØÖÆÕ½»úÒÆ¶¯,k¹¥»÷";
+	cout<<" a,s,d,w æ§åˆ¶æˆ˜æœºç§»åŠ¨,kæ”»å‡»";
 	SetPos(52,14);
-	cout<<"  p ÔİÍ£ÓÎÏ·¡£";
+	cout<<"  p æš‚åœæ¸¸æˆã€‚";
 	SetPos(52,16);
-	cout<<"  e ÍË³öÓÎÏ·¡£";
+	cout<<"  e é€€å‡ºæ¸¸æˆã€‚";
 }
 
-//ÔÚ[a, b)Ö®¼ä²úÉúÒ»¸öËæ»úÕûÊı
+//åœ¨[a, b)ä¹‹é—´äº§ç”Ÿä¸€ä¸ªéšæœºæ•´æ•°
 int random(int a, int b)
 {
 	int c=(rand() % (a-b))+ a;
 	return c;
 }
 
-//ÔÚÁ½¸ö×ø±ê°üÀ¨µÄ¾ØĞÎ¿òÄÚËæ»ú²úÉúÒ»¸ö×ø±ê
+//åœ¨ä¸¤ä¸ªåæ ‡åŒ…æ‹¬çš„çŸ©å½¢æ¡†å†…éšæœºäº§ç”Ÿä¸€ä¸ªåæ ‡
 COORD random(COORD a, COORD b)
 {
 	int x=random(a.X, b.X);
@@ -188,19 +188,19 @@ int drawMenu()
 	drawRow(3, 0, 79, '-');
 	drawRow(5, 0, 79, '-');
 	SetPos(28, 4);
-	cout<<"w ºÍ s Ñ¡Ôñ£¬ k È·¶¨";
+	cout<<"w å’Œ s é€‰æ‹©ï¼Œ k ç¡®å®š";
 	SetPos(15, 11);
-	cout<<"1. ¼òµ¥µÄµĞÈË";
+	cout<<"1. ç®€å•çš„æ•Œäºº";
 	SetPos(15, 13);
-	cout<<"2. Àä¿áµÄµĞÈË";
+	cout<<"2. å†·é…·çš„æ•Œäºº";
 	drawRow(20, 0, 79, '-');
 	drawRow(22, 0, 79, '-');
 	SetPos(47, 11);
-	cout<<"¼òµ¥µÄµĞÈË£º";
+	cout<<"ç®€å•çš„æ•Œäººï¼š";
 	SetPos(51, 13);
-	cout<<"¼òµ¥µĞÈËÓĞ×Å½ÏÂıµÄÒÆ¶¯ËÙ¶È¡£";
+	cout<<"ç®€å•æ•Œäººæœ‰ç€è¾ƒæ…¢çš„ç§»åŠ¨é€Ÿåº¦ã€‚";
 	SetPos(24, 21);
-	cout<<"×£ÄãÍæµÄÓä¿ì";
+	cout<<"ç¥ä½ ç©çš„æ„‰å¿«";
 	int j=11;
 	SetPos(12, j);
 	cout<<">>";
@@ -218,16 +218,16 @@ int drawMenu()
 						if( j == 13)
 						{
 							SetPos(12, j);
-							cout<<"¡¡";
+							cout<<"ã€€";
 							j = 11;
 							SetPos(12, j);
 							cout<<">>";
 							SetPos(51, 13);
-							cout<<"¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡";
+							cout<<"ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€";
 							SetPos(47, 11);
-							cout<<"¼òµ¥µÄµĞÈË£º";
+							cout<<"ç®€å•çš„æ•Œäººï¼š";
 							SetPos(51, 13);
-							cout<<"¼òµ¥µĞÈËÓĞ×Å½ÏÂıµÄÒÆ¶¯ËÙ¶È£¬ÈİÒ×¶Ô¸¶¡£";
+							cout<<"ç®€å•æ•Œäººæœ‰ç€è¾ƒæ…¢çš„ç§»åŠ¨é€Ÿåº¦ï¼Œå®¹æ˜“å¯¹ä»˜ã€‚";
 						}
 						break;
 					}
@@ -236,16 +236,16 @@ int drawMenu()
 						if( j == 11 )
 						{
 							SetPos(12, j);
-							cout<<"¡¡";
+							cout<<"ã€€";
 							j = 13;
 							SetPos(12, j);
 							cout<<">>";
 							SetPos(51, 13);
-							cout<<"¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡";
+							cout<<"ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€ã€€";
 							SetPos(47, 11);
-							cout<<"Àä¿áµÄµĞÈË£º";
+							cout<<"å†·é…·çš„æ•Œäººï¼š";
 							SetPos(51, 13);
-							cout<<"Àä¿áµÄµĞÈËÒÆ¶¯ËÙ¶È½Ï¿ì£¬ÄÑ¶Ô¸¶Ó´£¡£¡£¡";
+							cout<<"å†·é…·çš„æ•Œäººç§»åŠ¨é€Ÿåº¦è¾ƒå¿«ï¼Œéš¾å¯¹ä»˜å“Ÿï¼ï¼ï¼";
 						}
 						break;
 					}
@@ -285,12 +285,12 @@ public:
 
 	Game ();
 
-	//³õÊ¼»¯ËùÓĞ
+	//åˆå§‹åŒ–æ‰€æœ‰
 	void initPlane();
 	void initBullet();
 	void initEnemy();
 
-	//³õÊ¼»¯ÆäÖĞÒ»¸ö
+	//åˆå§‹åŒ–å…¶ä¸­ä¸€ä¸ª
 	//void initThisBullet( COORD );
 	//void initThisEnemy( Frame );
 
@@ -298,7 +298,7 @@ public:
 	void bulletMove();
 	void enemyMove();
 
-	//Ìî³äËùÓĞ
+	//å¡«å……æ‰€æœ‰
 	void drawPlane();
 	void drawPlaneToNull();
 	void drawBullet();
@@ -306,7 +306,7 @@ public:
 	void drawEnemy();
 	void drawEnemyToNull();
 
-	//Ìî³äÆäÖĞÒ»¸ö
+	//å¡«å……å…¶ä¸­ä¸€ä¸ª
 	void drawThisBulletToNull( COORD );
 	void drawThisEnemyToNull( Frame );
 
@@ -429,7 +429,7 @@ void Game::Pause()
 	SetPos(61,2);
 	cout<<"               ";
 	SetPos(61,2);
-	cout<<"ÔİÍ£ÖĞ...";
+	cout<<"æš‚åœä¸­...";
 	char c=_getch();
 	while(c!='p')
 		c=_getch();
@@ -503,7 +503,7 @@ void Game::judgePlane()
 			if(judgeCoordInFrame(enemy[i], position[j]))
 			{
 				SetPos(62, 1);
-				cout<<"×¹»Ù";
+				cout<<"å æ¯";
 				drawFrame(enemy[i], '+', '+');
 				Sleep(1000);
 				GameOver();
@@ -576,25 +576,25 @@ void Game::printScore()
     {
         SetPos(60, 7);
         if( x == 5)
-            title="³õ¼¶·ÉĞĞÔ±";
+            title="åˆçº§é£è¡Œå‘˜";
         else if( x == 4)
-            title="ÖĞ¼¶·ÉĞĞÔ±";
+            title="ä¸­çº§é£è¡Œå‘˜";
         else if( x == 3)
-            title="¸ß¼¶·ÉĞĞÔ±";
+            title="é«˜çº§é£è¡Œå‘˜";
         else if( x == 2 )
-            title="ÍõÅÆ·ÉĞĞÔ±";
+            title="ç‹ç‰Œé£è¡Œå‘˜";
         cout<<title;
         
-        // ============ ĞÂÔö£º³ÆºÅÉı¼¶Ê±±£´æ¼ÇÂ¼ ============
+        // ============ æ–°å¢ï¼šç§°å·å‡çº§æ—¶ä¿å­˜è®°å½• ============
         ofstream outFile("score-planefight.txt", ios::app);
         if(outFile.is_open())
         {
             time_t now = time(0);
             char* dt = ctime(&now);
-            outFile << "¡¾³ÆºÅÉı¼¶¡¿" << endl;
-            outFile << "Ê±¼ä£º" << dt;
-            outFile << "ĞÂ³ÆºÅ£º" << title << endl;
-            outFile << "µ±Ç°µÃ·Ö£º" << score << endl;
+            outFile << "ã€ç§°å·å‡çº§ã€‘" << endl;
+            outFile << "æ—¶é—´ï¼š" << dt;
+            outFile << "æ–°ç§°å·ï¼š" << title << endl;
+            outFile << "å½“å‰å¾—åˆ†ï¼š" << score << endl;
             outFile << "-----------------------------" << endl;
             outFile.close();
         }
@@ -640,7 +640,7 @@ void Game::Playing()
 			}
 
 		}
-		/* ´¦Àí×Óµ¯ */
+		/* å¤„ç†å­å¼¹ */
 		if( 0 == flag_bullet )
 		{
 			bulletMove();
@@ -652,7 +652,7 @@ void Game::Playing()
 		if( 5 == flag_bullet )
 			flag_bullet = 0;
 
-		/* ´¦ÀíµĞÈË */
+		/* å¤„ç†æ•Œäºº */
 		if( 0 == flag_enemy )
 		{
 			drawEnemyToNull();
@@ -664,7 +664,7 @@ void Game::Playing()
 		if( flag_enemy >= rank )
 			flag_enemy = 0;
 
-		/* Êä³öµÃ·Ö */
+		/* è¾“å‡ºå¾—åˆ† */
 		printScore();
 	}
 }
@@ -686,42 +686,42 @@ void Game::GameOver()
     system("cls");
     drawFrame(p1, p2, '=', '|');
     SetPos(31, 11);
-    cout<<"»÷ÂäµĞ»ú£º"<<score/5<<" ¼Ü";
+    cout<<"å‡»è½æ•Œæœºï¼š"<<score/5<<" æ¶";
     SetPos(31, 12);
-    cout<<"µÃ¡¡¡¡·Ö£º"<<score;
+    cout<<"å¾—ã€€ã€€åˆ†ï¼š"<<score;
     SetPos(31, 13);
-    cout<<"»ñµÃ³ÆºÅ£º"<<title;
+    cout<<"è·å¾—ç§°å·ï¼š"<<title;
     
-    // ============ ĞÂÔö£º½«³É¼¨Êä³öµ½ÎÄ¼ş ============
-    ofstream outFile("score-planefight.txt", ios::app);  // ÒÔ×·¼ÓÄ£Ê½´ò¿ªÎÄ¼ş
+    // ============ æ–°å¢ï¼šå°†æˆç»©è¾“å‡ºåˆ°æ–‡ä»¶ ============
+    ofstream outFile("score-planefight.txt", ios::app);  // ä»¥è¿½åŠ æ¨¡å¼æ‰“å¼€æ–‡ä»¶
     if(outFile.is_open())
     {
-        // »ñÈ¡µ±Ç°Ê±¼ä
+        // è·å–å½“å‰æ—¶é—´
         time_t now = time(0);
         char* dt = ctime(&now);
         
-        // Ğ´Èë³É¼¨ĞÅÏ¢
-        outFile << "========== ÓÎÏ·¼ÇÂ¼ ==========" << endl;
-        outFile << "Ê±¼ä£º" << dt;
-        outFile << "µÃ·Ö£º" << score << endl;
-        outFile << "»÷ÂäµĞ»ú£º" << score/5 << "¼Ü" << endl;
-        outFile << "»ñµÃ³ÆºÅ£º" << title << endl;
+        // å†™å…¥æˆç»©ä¿¡æ¯
+        outFile << "========== æ¸¸æˆè®°å½• ==========" << endl;
+        outFile << "æ—¶é—´ï¼š" << dt;
+        outFile << "å¾—åˆ†ï¼š" << score << endl;
+        outFile << "å‡»è½æ•Œæœºï¼š" << score/5 << "æ¶" << endl;
+        outFile << "è·å¾—ç§°å·ï¼š" << title << endl;
         outFile << "==============================" << endl << endl;
         outFile.close();
         
         SetPos(30, 15);
-        cout<<"³É¼¨ÒÑ±£´æµ½score.txt";
+        cout<<"æˆç»©å·²ä¿å­˜åˆ°score.txt";
     }
     else
     {
         SetPos(30, 15);
-        cout<<"ÎŞ·¨±£´æ³É¼¨ÎÄ¼ş";
+        cout<<"æ— æ³•ä¿å­˜æˆç»©æ–‡ä»¶";
     }
     // ============================================
     
     SetPos(30, 16);
     Sleep(1000);
-    cout<<"¼ÌĞø£¿ ÊÇ£¨y£©| ·ñ£¨n£©";
+    cout<<"ç»§ç»­ï¼Ÿ æ˜¯ï¼ˆyï¼‰| å¦ï¼ˆnï¼‰";
 as:
     char x=_getch();
     if (x == 'n')
@@ -744,9 +744,10 @@ as:
 /*================== the main function ==================*/
 int main()
 {
-	//ÓÎÏ·×¼±¸
-	srand((int)time(0));	//Ëæ»úÖÖ×Ó
-	HideCursor();	//Òş²Ø¹â±ê
+	SetConsoleOutputCP(65001);
+	//æ¸¸æˆå‡†å¤‡
+	srand((int)time(0));	//éšæœºç§å­
+	HideCursor();	//éšè—å…‰æ ‡
 
 	Game game;
 	int a = drawMenu();

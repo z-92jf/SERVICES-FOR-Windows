@@ -53,7 +53,7 @@ void displayMenuPage(PageFrame& pg,int page)
         case 0:
             pg.Blank();
             pg.Add(Z("【系统控制功能】","【System control】"));
-            pg.Add(Z("1. 立即关机-暂不可用       2. 立即重启-暂不可用","1. Shut down (N/A)        2. Restart (N/A)"));
+            pg.Add(Z("1. 立即关机                2. 立即重启","1. Shut down             2. Restart"));
             pg.Add(Z("3. 打开控制面板          4. 打开任务管理器","3. Control Panel          4. Task Manager"));
             pg.Add(Z("5. 打开注册表编辑器      6. 打开设备管理器","5. Registry Editor        6. Device Manager"));
             pg.Add(Z("7. 打开系统信息          8. 打开磁盘清理","7. System Info            8. Disk Cleanup"));
@@ -196,6 +196,34 @@ static void RunConsole(const char* cmd)
 	system(line.c_str());
 }
 
+//关机 / 重启。restart=true 是重启。
+//先给当前进程令牌打开 SE_SHUTDOWN_NAME 特权(本地登录的普通用户默认也有这个权限),
+//再用 ExitWindowsEx 发出请求; 返回 false 表示系统拒绝了。
+static bool DoShutdown(bool restart)
+{
+    HANDLE tok=NULL;
+    if(!OpenProcessToken(GetCurrentProcess(),TOKEN_ADJUST_PRIVILEGES|TOKEN_QUERY,&tok))
+    {
+        return false;
+    }
+    TOKEN_PRIVILEGES tp;
+    memset(&tp,0,sizeof(tp));
+    tp.PrivilegeCount=1;
+    LookupPrivilegeValueW(NULL,L"SeShutdownPrivilege",&tp.Privileges[0].Luid);
+    tp.Privileges[0].Attributes=SE_PRIVILEGE_ENABLED;
+    AdjustTokenPrivileges(tok,FALSE,&tp,0,NULL,NULL);
+    DWORD err=GetLastError();
+    CloseHandle(tok);
+    if(err!=ERROR_SUCCESS)
+    {
+        return false;
+    }
+    //EWX_FORCEIFHUNG: 只强行结束卡死的程序, 不丢正常程序的数据;
+    //关机用 EWX_POWEROFF 才会真的断电(EWX_SHUTDOWN 只关系统不断电)
+    DWORD flags=EWX_FORCEIFHUNG|(restart?EWX_REBOOT:EWX_POWEROFF);
+    return ExitWindowsEx(flags,SHTDN_REASON_MAJOR_APPLICATION|SHTDN_REASON_MINOR_OTHER|SHTDN_REASON_FLAG_PLANNED)!=FALSE;
+}
+
 //返回值: true = 屏幕上有需要用户看清的提示(例如"暂不支持"), 主循环会停一下;
 //        false = 命令已经交给系统去跑了, 直接刷新回菜单, 不等它
 bool executeFunction(int choice) {
@@ -207,13 +235,25 @@ bool executeFunction(int choice) {
             exit(0);
 
         case 1: // 关机
-            cout<<Z("对不起,暂不支持此应用!","Sorry, this action is not supported yet!")<<endl;
-            needPause=true;   //这句提示要让人看清, 不能一闪就被清屏
+            if(confirmAction(Z("立即关机","Shut down")))
+            {
+                if(!DoShutdown(false))
+                {
+                    cout<<Z("关机失败: 系统拒绝了请求 (可以试试以管理员身份运行本程序)。","Shutdown failed: the request was refused (try running as administrator).")<<endl;
+                }
+                needPause=true;
+            }
             break;
 
         case 2: // 重启
-            cout<<Z("对不起,暂不支持此应用!","Sorry, this action is not supported yet!")<<endl;
-            needPause=true;
+            if(confirmAction(Z("立即重启","Restart")))
+            {
+                if(!DoShutdown(true))
+                {
+                    cout<<Z("重启失败: 系统拒绝了请求 (可以试试以管理员身份运行本程序)。","Restart failed: the request was refused (try running as administrator).")<<endl;
+                }
+                needPause=true;
+            }
             break;
 
         case 3: RunProgram("control"); break;

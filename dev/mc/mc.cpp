@@ -399,6 +399,12 @@ static string CfgJvmArgsFor(const McVersion* vp)
 	return CfgFor(vp,"jvm_args","");
 }
 
+//用户自定义的游戏参数(追加在 --username / --gameDir 这些后面)
+static string CfgGameArgsFor(const McVersion* vp)
+{
+	return CfgFor(vp,"game_args","");
+}
+
 static string CfgGameDirFor(const McVersion* vp)
 {
 	return CfgFor(vp,"game_dir","");
@@ -1461,6 +1467,33 @@ static string QuoteArg(const string& s)
 	return s;
 }
 
+//把用户填的额外参数按空白切分后追加到命令行(不处理引号里的空格, 和 JVM 参数的处理一致)
+static void AppendUserArgs(string& cmdLine,const string& extra)
+{
+	if(extra.empty())
+	{
+		return;
+	}
+	string cur;
+	for(size_t i=0;i<=extra.size();i++)
+	{
+		char c=(i<extra.size())?extra[i]:' ';
+		if(c==' '||c=='\t')
+		{
+			if(!cur.empty())
+			{
+				cmdLine+=" ";
+				cmdLine+=cur;
+				cur="";
+			}
+		}
+		else
+		{
+			cur+=c;
+		}
+	}
+}
+
 //=================== 启动 ===================
 //返回 true = 进程已经起来了
 static bool LaunchGame(const McVersion& v,string& err)
@@ -1593,6 +1626,9 @@ static bool LaunchGame(const McVersion& v,string& err)
 		cmdLine+=QuoteArg(info.gameArgs[i]);
 	}
 
+	//用户自定义的游戏参数(放在最后, 可以覆盖前面 --width 之类)
+	AppendUserArgs(cmdLine,CfgGameArgsFor(&v));
+
 	//工作目录: 自定义目录 > 版本隔离(versions\<版本名>) > MC 根目录
 	string workDir=McGameDirFor(v);
 
@@ -1696,6 +1732,9 @@ static void PageConfig(const McVersion* vp)
 		string ws=CfgWindowFor(vp);
 		pane.left.push_back(to_string(no++)+Z(".窗口大小: ",". Window size: ")+(ws.empty()?string(Z("默认","default")):ws)+SrcTag(vp,"window_size"));
 
+		string ga=CfgFor(vp,"game_args","");
+		pane.left.push_back(to_string(no++)+Z(".游戏参数: ",". Game args: ")+(ga.empty()?string(Z("(无)","(none)")):ga)+SrcTag(vp,"game_args"));
+
 		if(isGlobal)
 		{
 			pane.left.push_back(to_string(no++)+".手动安装 Java (从 zip)");
@@ -1709,7 +1748,7 @@ static void PageConfig(const McVersion* vp)
 		{
 			pane.right.push_back(Z("全局设置: 所有版本的默认值","Global defaults for every version"));
 			pane.right.push_back("");
-			pane.right.push_back(Z("8.从 zip 装 Java","8. Install Java zip"));
+			pane.right.push_back(Z("9.从 zip 装 Java","9. Install Java zip"));
 		}
 		else
 		{
@@ -1722,12 +1761,12 @@ static void PageConfig(const McVersion* vp)
 		pane.right.push_back(Z("0.返回","0. Back"));
 		pane.Draw(isGlobal?string(Z("全局设置","Global settings")):(string(Z("版本设置 - ","Version settings - "))+vp->name));
 
-		int maxItem=isGlobal?8:7;
-		string keys="0 1 2 3 4 5 6 7 8";
-		//版本设置只有 0~7
+		int maxItem=isGlobal?9:8;
+		string keys="0 1 2 3 4 5 6 7 8 9";
+		//版本设置只有 0~8
 		if(!isGlobal)
 		{
-			keys="0 1 2 3 4 5 6 7";
+			keys="0 1 2 3 4 5 6 7 8";
 		}
 		string c=PressTest(keys);
 		if(c=="0"||c=="Esc")
@@ -1736,8 +1775,8 @@ static void PageConfig(const McVersion* vp)
 		}
 
 		//把编号映射到对应的配置项 key
-		//全局: 1=username 2=memory_mb 3=jvm_args 4=java 5=game_dir 6=isolate 7=window_size 8=java手动
-		//版本: 1=memory_mb 2=jvm_args 3=java 4=game_dir 5=isolate 6=window_size 7=清除
+		//全局: 1=username 2=memory_mb 3=jvm_args 4=java 5=game_dir 6=isolate 7=window_size 8=game_args 9=java手动
+		//版本: 1=memory_mb 2=jvm_args 3=java 4=game_dir 5=isolate 6=window_size 7=game_args 8=清除
 		if(c.size()!=1||c[0]<'1'||c[0]>='0'+maxItem+1)
 		{
 			continue;
@@ -1754,7 +1793,7 @@ static void PageConfig(const McVersion* vp)
 			}
 			continue;
 		}
-		if(isGlobal&&sel==8)
+		if(isGlobal&&sel==9)
 		{
 			//手动安装 Java(从 zip)
 			while(true)
@@ -1806,7 +1845,7 @@ static void PageConfig(const McVersion* vp)
 			continue;
 		}
 
-		if(!isGlobal&&sel==7)
+		if(!isGlobal&&sel==8)
 		{
 			DeleteFileW(W(VerCfgFile(*vp)).c_str());
 			continue;
@@ -1824,6 +1863,7 @@ static void PageConfig(const McVersion* vp)
 			case 5: key="game_dir"; break;
 			case 6: key="isolate"; break;
 			case 7: key="window_size"; break;
+			case 8: key="game_args"; break;
 			default: break;
 			}
 		}
@@ -1837,6 +1877,7 @@ static void PageConfig(const McVersion* vp)
 			case 4: key="game_dir"; break;
 			case 5: key="isolate"; break;
 			case 6: key="window_size"; break;
+			case 7: key="game_args"; break;
 			default: break;
 			}
 		}
@@ -1872,6 +1913,13 @@ static void PageConfig(const McVersion* vp)
 		{
 			clearScreen();
 			cout<<Z("请输入额外的 JVM 参数(直接回车=清除该项)","Enter extra JVM arguments (Enter to clear)")<<'\n';
+			CfgStore(vp,key,Trim(PressTest("Free")));
+			continue;
+		}
+		if(k=="game_args")
+		{
+			clearScreen();
+			cout<<Z("请输入额外的游戏参数(例如 --demo; 直接回车=清除该项)","Enter extra game arguments (e.g. --demo; Enter to clear)")<<'\n';
 			CfgStore(vp,key,Trim(PressTest("Free")));
 			continue;
 		}
@@ -2065,6 +2113,148 @@ static string CutLogLine(const string& s,size_t maxChars)
 	return r;
 }
 
+//只读文件开头 maxBytes 字节(崩溃报告开头就有 Description / Time / Caused by, 不用整份读)
+static bool ReadFileHead(const string& path,size_t maxBytes,string& out)
+{
+	out="";
+	HANDLE h=CreateFileW(W(path).c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
+	                     NULL,OPEN_EXISTING,0,NULL);
+	if(h==INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+	vector<char> buf(maxBytes);
+	DWORD got=0;
+	BOOL ok=ReadFile(h,&buf[0],(DWORD)maxBytes,&got,NULL);
+	CloseHandle(h);
+	if(!ok||got==0)
+	{
+		return false;
+	}
+	out.assign(&buf[0],got);
+	if(out.size()>=3&&(unsigned char)out[0]==0xEF&&(unsigned char)out[1]==0xBB&&(unsigned char)out[2]==0xBF)
+	{
+		out=out.substr(3);
+	}
+	return true;
+}
+
+//在 crash-reports 目录里找最新改动的一个文件; 找不到返回空串
+static string NewestCrashReport(const string& dir)
+{
+	string best="";
+	unsigned long long bestTime=0;
+	wstring pattern=W(dir)+L"\\*";
+	WIN32_FIND_DATAW fd;
+	HANDLE h=FindFirstFileW(pattern.c_str(),&fd);
+	if(h==INVALID_HANDLE_VALUE)
+	{
+		return best;
+	}
+	do
+	{
+		if(fd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)
+		{
+			continue;
+		}
+		unsigned long long t=((unsigned long long)fd.ftLastWriteTime.dwHighDateTime<<32)|(unsigned long long)fd.ftLastWriteTime.dwLowDateTime;
+		if(t>=bestTime)
+		{
+			bestTime=t;
+			best=dir+"\\"+U(fd.cFileName);
+		}
+	}while(FindNextFileW(h,&fd));
+	FindClose(h);
+	return best;
+}
+
+//崩溃报告摘要: 看最新一份的开头, 挑出 Description / Time / 异常类 / Caused by 这几类行
+static void ShowCrashReportSummary(const McVersion& v)
+{
+	string dir=McGameDirFor(v)+"\\crash-reports";
+	string path=NewestCrashReport(dir);
+	if(path.empty())
+	{
+		return;   //没崩溃过(或没有这个目录): 不占屏幕
+	}
+	string head;
+	if(!ReadFileHead(path,8192,head))
+	{
+		return;
+	}
+	vector<string> desc;
+	vector<string> exc;
+	vector<string> caused;
+	size_t start=0;
+	while(start<head.size())
+	{
+		size_t nl=head.find('\n',start);
+		string line;
+		if(nl==string::npos)
+		{
+			line=head.substr(start);
+			start=head.size();
+		}
+		else
+		{
+			line=head.substr(start,nl-start);
+			start=nl+1;
+		}
+		if(!line.empty()&&line[line.size()-1]=='\r')
+		{
+			line.erase(line.size()-1);
+		}
+		if(line.empty())
+		{
+			continue;
+		}
+		if(line.find("Caused by:")!=string::npos)
+		{
+			if(caused.size()<3)
+			{
+				caused.push_back(line);
+			}
+			continue;
+		}
+		if(line.find("Description:")!=string::npos||line.find("Time:")!=string::npos||line.find("Minecraft Version:")!=string::npos)
+		{
+			if(desc.size()<6)
+			{
+				desc.push_back(line);
+			}
+			continue;
+		}
+		//异常首行通常是 java.lang.XxxException: ... (不缩进, 不是 at ...)
+		if(line[0]!=' '&&line[0]!='\t'&&(line.find("Exception")!=string::npos||line.find("Error")!=string::npos))
+		{
+			if(exc.size()<2)
+			{
+				exc.push_back(line);
+			}
+		}
+	}
+	cout<<'\n'<<Z("===== 崩溃报告摘要 =====","===== Crash report summary =====")<<'\n';
+	cout<<Z("最新报告: ","Latest report: ")<<path<<'\n';
+	if(desc.empty()&&exc.empty()&&caused.empty())
+	{
+		cout<<Z("报告里没找到常见的摘要行, 请直接打开上面的文件查看。","No common summary lines found; open the file above to read it.")<<'\n';
+		return;
+	}
+	for(size_t i=0;i<desc.size();i++)
+	{
+		cout<<"  "<<CutLogLine(desc[i],160)<<'\n';
+	}
+	for(size_t i=0;i<exc.size();i++)
+	{
+		cout<<"  "<<CutLogLine(exc[i],160)<<'\n';
+	}
+	for(size_t i=0;i<caused.size();i++)
+	{
+		cout<<"  "<<CutLogLine(caused[i],160)<<'\n';
+	}
+	cout<<Z("完整报告见上面的路径。","Full report is at the path above.")<<'\n';
+}
+
 //在屏幕上打印某个版本的 logs\latest.log 摘要
 static void ShowLaunchLogSummary(const McVersion& v)
 {
@@ -2077,6 +2267,7 @@ static void ShowLaunchLogSummary(const McVersion& v)
 	{
 		cout<<Z("找不到或打不开日志文件。请先启动一次游戏, 日志会生成在游戏目录的 logs\\latest.log。",
 		        "The log file is missing or unreadable. Launch the game once first; the log is written to logs\\latest.log in the game folder.")<<'\n';
+		ShowCrashReportSummary(v);
 		return;
 	}
 
@@ -2109,6 +2300,7 @@ static void ShowLaunchLogSummary(const McVersion& v)
 	if(lines.empty())
 	{
 		cout<<Z("日志里没有内容。","The log is empty.")<<'\n';
+		ShowCrashReportSummary(v);
 		return;
 	}
 
@@ -2141,6 +2333,7 @@ static void ShowLaunchLogSummary(const McVersion& v)
 		cout<<"  "<<CutLogLine(picked[i],160)<<'\n';
 	}
 	cout<<Z("完整日志见上面的路径。","Full log is at the path above.")<<'\n';
+	ShowCrashReportSummary(v);
 }
 
 //单个版本的详情 + 启动

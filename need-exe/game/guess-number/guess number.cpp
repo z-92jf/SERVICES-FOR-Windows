@@ -20,7 +20,7 @@
 #include<time.h>
 #include<stdlib.h>
 #include<conio.h>
-#include<windows.h>   //ÏÂÃæSleep()º¯ÊıµÄÍ·ÎÄ¼ş
+#include<windows.h>   //ä¸‹é¢Sleep()å‡½æ•°çš„å¤´æ–‡ä»¶
 #include<mmsystem.h>
  
 void menu()
@@ -32,13 +32,13 @@ void menu()
     printf("   **********2.chakan***********\n");
     printf("   *********3.qingkong**********\n");
     printf("   *****************************\n");
-    printf("ÇëÑ¡Ôñ£º          \n");
+    printf("è¯·é€‰æ‹©ï¼š          \n");
 }
  
 void game()
  {
     system("cls");
-    system ( "color 33" ); //ÉèÖÃÑÕÉ«
+    system ( "color 33" ); //è®¾ç½®é¢œè‰²
     FILE *fp;
     if((fp=fopen("D:\\caishuziyou.txt","a+"))==NULL)
     {
@@ -51,22 +51,22 @@ void game()
     while(1)
     {
         int flag=0;
-        printf("ÇëÊäÈëÄãÒª²ÂµÄÊı×Ö£º");
+        printf("è¯·è¾“å…¥ä½ è¦çŒœçš„æ•°å­—ï¼š");
          scanf("%d",&tmp);
          if(tmp>rand_num)
          {
-            printf("²Â´óÁË£¡\n");
+            printf("çŒœå¤§äº†ï¼\n");
             flag=0;
     }
          if(tmp<rand_num)
          {
-            printf("²ÂĞ¡ÁË£¡\n");
+            printf("çŒœå°äº†ï¼\n");
             flag=0;
     }
          if(tmp==rand_num)
          {
-            printf("ÕıÈ·£¡¹§Ï²£¡\n");
-             printf("¹²ÓÃÁË%d´Î\n",t+1);
+            printf("æ­£ç¡®ï¼æ­å–œï¼\n");
+             printf("å…±ç”¨äº†%dæ¬¡\n",t+1);
  
  
          FILE *fp;
@@ -82,9 +82,9 @@ fclose(fp);
         }
         if(flag==0) t++;
  
-        printf(" ÄãÔÙ²Â£º\n");
+        printf(" ä½ å†çŒœï¼š\n");
      }
-    printf("\n°´ÈÎÒâ¼ü·µ»ØÄ¿Â¼");
+    printf("\næŒ‰ä»»æ„é”®è¿”å›ç›®å½•");
     getch();
  
  }
@@ -92,8 +92,8 @@ fclose(fp);
 void menu2()
 {
     system("cls");
-    system ( "color B6" ); //ÉèÖÃÑÕÉ«
-    printf("¼´½«µÇÂ½ÏµÍ³£¡£¡£¡»Ø³µ/»»ĞĞ¼´¿ÉµÇÂ½£¡£¡£¡×¢Òâ£ºÓÎÍæ¹ı³ÌÖĞÊäÈë×ÖÄ¸»á³öÏÖÎÊÌâ\n");
+    system ( "color B6" ); //è®¾ç½®é¢œè‰²
+    printf("å³å°†ç™»é™†ç³»ç»Ÿï¼ï¼ï¼å›è½¦/æ¢è¡Œå³å¯ç™»é™†ï¼ï¼ï¼æ³¨æ„ï¼šæ¸¸ç©è¿‡ç¨‹ä¸­è¾“å…¥å­—æ¯ä¼šå‡ºç°é—®é¢˜\n");
     getch();
     for(int t=3;t>=1;t--)
     {
@@ -107,7 +107,7 @@ void menu2()
 void chakan()
 {
     system("cls");
-    system ( "color E0" ); //ÉèÖÃÑÕÉ«
+    system ( "color E0" ); //è®¾ç½®é¢œè‰²
  
 int t=0;
 FILE*fp;
@@ -116,31 +116,32 @@ if((fp=fopen("D:\\caishuziyou.txt","r"))==NULL)
     printf("can not to open the file!\n");
     exit(0);
 }
-while(fscanf(fp,"%d",&t)!=EOF)//Èô²»µ½ÎÄ¼ş½áÎ²Ôò¼ÌĞø
+while(fscanf(fp,"%d",&t)!=EOF)//è‹¥ä¸åˆ°æ–‡ä»¶ç»“å°¾åˆ™ç»§ç»­
 {
-    printf("´ËÍæ¼Ò¹²½øĞĞÁË%d´Î\n",t);
+    printf("æ­¤ç©å®¶å…±è¿›è¡Œäº†%dæ¬¡\n",t);
 }
-        printf("\n°´ÈÎÒâ¼ü·µ»ØÄ¿Â¼");
+        printf("\næŒ‰ä»»æ„é”®è¿”å›ç›®å½•");
         getch();
 }
  
-void qk()//Çå¿Õ
+void qk()//æ¸…ç©º
 {
     FILE *fp;
-    system("cls");                        //ÇåÆÁº¯Êı,²»¹ÜÏÂÃæÊÇ·ñ±£´æÊı¾İ£¬Ã¿´ÎÊäÈëĞÂÊı¾İÊÇÆÁÄ»ÉÏÖ»ÄÜÓĞ´Ë´ÎµÄÊı¾İ
-    system ( "color C0" ); //ÉèÖÃÑÕÉ«
+    system("cls");                        //æ¸…å±å‡½æ•°,ä¸ç®¡ä¸‹é¢æ˜¯å¦ä¿å­˜æ•°æ®ï¼Œæ¯æ¬¡è¾“å…¥æ–°æ•°æ®æ˜¯å±å¹•ä¸Šåªèƒ½æœ‰æ­¤æ¬¡çš„æ•°æ®
+    system ( "color C0" ); //è®¾ç½®é¢œè‰²
     if((fp=fopen("D:\\caishuziyou.txt","w"))==NULL)
     {
         printf("open file error\n");
         return;
     }
     fclose(fp);
-    printf("\n°´ÈÎÒâ¼ü·µ»Ø£¡");
+    printf("\næŒ‰ä»»æ„é”®è¿”å›ï¼");
     getch();
 }
  
 int main()
 {
+	SetConsoleOutputCP(65001);
     int input=0;
     srand((unsigned)time(NULL));
     do{
@@ -148,7 +149,7 @@ int main()
 //{
     system("cls");
         menu();
- // printf("ÇëÑ¡Ôñ£º");
+ // printf("è¯·é€‰æ‹©ï¼š");
         scanf("%d",&input);
         switch(input)
         {
@@ -165,7 +166,7 @@ int main()
             case 0:
                 exit(0);
                 break;
-            default:printf("ÊäÈë´íÎó£¡ÇëÖØĞÂÊäÈë£¡");
+            default:printf("è¾“å…¥é”™è¯¯ï¼è¯·é‡æ–°è¾“å…¥ï¼");
          }
 //}
         }while(input);

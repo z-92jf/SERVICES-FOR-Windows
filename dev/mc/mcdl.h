@@ -64,9 +64,3 @@ bool McDownloadFile(const string& url,const string& path,string& err);
 //主版本号从压缩包文件名里的 OpenJDK17U 之类推断; 失败返回空串
 string McInstallJavaFromZip(const string& zipPath,int& majorOut,string& err);
 
-//通用 HTTP 请求(POST/自定义请求头): method="GET"/"POST"
-//headers 是额外的请求头, 每行一个 "Name: value\r\n"; body 只在 POST 时用
-//失败(err 非空)时 out 里可能仍有服务器返回的出错正文(2xx 以外会保留前 300 字节)
-bool McHttpRequest(const string& method,const string& url,const string& headers,
-                   const string& body,string& out,string& err);
-

@@ -350,7 +350,7 @@ void VKB_Draw(const string& validKeys)
 	//------ 说明行 ------
 	SetConsoleTextAttribute(hOut, FOREGROUND_INTENSITY);
 	SetConsoleCursorPosition(hOut, {startX, (SHORT)(startY - 1)});
-	cout << "屏幕键盘(点击按键, 或用实体键盘)";
+	cout << Z("屏幕键盘(点击按键, 或用实体键盘)","On-screen keyboard (click keys, or use your keyboard)");
 
 	//------ 按键 ------
 	short y = startY;

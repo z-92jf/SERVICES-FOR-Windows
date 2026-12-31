@@ -23,7 +23,7 @@ using namespace std;
 const int daytime=0,night=1;
 int day=0, during_time=daytime, player_number, my_number;
 HWND hwnd=GetForegroundWindow();
-const int blue=0,yellow=1,red=2,green=3,purple=4,white=5;//ÑÕÉ«³£Á¿ 
+const int blue=0,yellow=1,red=2,green=3,purple=4,white=5;//é¢œè‰²å¸¸é‡ 
 void color(int c){
 	switch(c){
 		case red:SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FOREGROUND_INTENSITY | FOREGROUND_RED);break;
@@ -43,12 +43,12 @@ void gotoxy(int x,int y){
 }
 void init_Show_Window(){
 	system("mode con lines=60 cols=188"); 
-	ShowWindow(hwnd,SW_MAXIMIZE);//´°¿Ú×î´ó»¯ 
+	ShowWindow(hwnd,SW_MAXIMIZE);//çª—å£æœ€å¤§åŒ– 
 	DeleteMenu(GetSystemMenu(GetConsoleWindow(), FALSE), SC_CLOSE, MF_BYCOMMAND);
-	DrawMenuBar(GetConsoleWindow());//É¾³ı¡Á×Ö·û 
+	DrawMenuBar(GetConsoleWindow());//åˆ é™¤Ã—å­—ç¬¦ 
 }
  
-/*Íæ¼ÒÀà*/
+/*ç©å®¶ç±»*/
 const int nvwu=0,cunmin=1,yuyanjia=2,langren=3,lieren=4,shouwei=5,good=6,die=1,life=2;
 class player{
 public:
@@ -57,25 +57,25 @@ public:
 	int how(){
 		return die_or_life;
 	}
-	int is_light;//ÊÇ·ñÒÑ¾­¹«²¼ 
+	int is_light;//æ˜¯å¦å·²ç»å…¬å¸ƒ 
 	int killer;
 };
 player players[1000];
  
-/*×ª»»°×ÌìÄ£Ê½*/ 
+/*è½¬æ¢ç™½å¤©æ¨¡å¼*/ 
 void change_daytime(){
 	during_time=daytime;
 	day++;
 }
  
-/*×ª»»ºÚÒ¹Ä£Ê½*/
+/*è½¬æ¢é»‘å¤œæ¨¡å¼*/
 void change_night(){
 	during_time=night;
 }
 int nnvwu=0,ncunmin=0,nyuyanjia=0,nlangren=0,nlieren=0,nshouwei=0;
 int idxnvwu,idxshouwei,idxyuyanjia,idxlieren,idxlangren[4]={-1,-1,-1,-1};
  
-/*bÊÇ·ñÔÚArrÖĞ*/
+/*bæ˜¯å¦åœ¨Arrä¸­*/
 bool is_include(int arr[],int b,int l){
 	for(int i=0;i<l;i++){
 		if(arr[i]==b)
@@ -84,7 +84,7 @@ bool is_include(int arr[],int b,int l){
 	return false;
 }
  
-/*³õÊ¼»¯ÈËÊı*/
+/*åˆå§‹åŒ–äººæ•°*/
 void init_players(){
 	my_number=rand()%player_number;
 	if(player_number==12) nlangren=4;
@@ -142,7 +142,7 @@ void init_players(){
 	players[my_number].is_light=1;
 }
  
-/*ÔÚÆÁÄ»ÉÏ´òÓ¡¶«Î÷*/
+/*åœ¨å±å¹•ä¸Šæ‰“å°ä¸œè¥¿*/
 void print(){
 	gotoxy(0,0);
 	gotoxy(90,0);
@@ -150,50 +150,50 @@ void print(){
 		color(red);
 	else
 		color(blue);
-	printf("µÚ%dÌì | ",day);
-	if(during_time==night) cout<<"ºÚÒ¹";
-	else cout<<"°×Ìì";
+	printf("ç¬¬%då¤© | ",day);
+	if(during_time==night) cout<<"é»‘å¤œ";
+	else cout<<"ç™½å¤©";
 	
 	gotoxy(0,3);
 	color(blue);
-	cout<<" ÎÒµÄºÅÎ»:"<<my_number+1;
+	cout<<" æˆ‘çš„å·ä½:"<<my_number+1;
 	for(int i=0;i<player_number;i++){
 		gotoxy(i*8+1,4);
 		if(i==idx_police) color(yellow);
 		else color(blue);
-		cout<<i+1<<"ºÅÎ»"; 
+		cout<<i+1<<"å·ä½"; 
 		gotoxy(i*8+1,5);
 		if(players[i].how()==die){
 			color(red);
-			cout<<"ËÀ Íö";
+			cout<<"æ­» äº¡";
 		}else{
 			color(green);
-			cout<<"´æ »î";
+			cout<<"å­˜ æ´»";
 		}
 		gotoxy(i*8+1,6);
 		color(blue);
 		if(players[i].is_light){
 			if(players[i].is_light==1){
 				switch(players[i].type){
-					case nvwu: cout<<"Å® Î×";break;
-					case yuyanjia: cout<<"\bÔ¤ÑÔ¼Ò";break;
-					case cunmin: cout<<"´å Ãñ";break;
-					case langren:cout<<"ÀÇ ÈË"; break;
-					case lieren:cout<<"ÁÔ ÈË"; break; 
-					case shouwei:cout<<"ÊØ ÎÀ"; break;
+					case nvwu: cout<<"å¥³ å·«";break;
+					case yuyanjia: cout<<"\bé¢„è¨€å®¶";break;
+					case cunmin: cout<<"æ‘ æ°‘";break;
+					case langren:cout<<"ç‹¼ äºº"; break;
+					case lieren:cout<<"çŒ äºº"; break; 
+					case shouwei:cout<<"å®ˆ å«"; break;
 				}   
 			}else{
-				cout<<"ºÃÈË";
+				cout<<"å¥½äºº";
 			}
 			
 		}else{
-			cout<<"Î´Öª";
+			cout<<"æœªçŸ¥";
 		}
 	}
 	
 } 
  
-/*ÅĞ¶ÏÊÇ·ñ½áÊø,Ã»½áÊø·µ»Ø0  ºÃÈËÊ¤Àû·µ»Ø1  ÀÇÈËÊ¤Àû·µ»Ø2   Æ½¾Ö·µ»Ø3*/
+/*åˆ¤æ–­æ˜¯å¦ç»“æŸ,æ²¡ç»“æŸè¿”å›0  å¥½äººèƒœåˆ©è¿”å›1  ç‹¼äººèƒœåˆ©è¿”å›2   å¹³å±€è¿”å›3*/
 int is_end(){
 	int die_bad=0;
 	int die_people=0;
@@ -215,18 +215,18 @@ int is_end(){
 	return 0;
 }
  
-/*ÓÎÏ·¿ªÊ¼Ç°µÄÉ§²Ù×÷*/
+/*æ¸¸æˆå¼€å§‹å‰çš„éªšæ“ä½œ*/
 void before_game(){
 	srand(time(NULL));
 	init_Show_Window();
 	color(green);
-	cout<<"»¶Ó­À´µ½ÀÇÈËÉ±ÓÎÏ·\t\t\t ×¢£º10 11 12ÈË¾Ö¿ªÉèÁÔÈË  12ÈË¾Ö¿ªÉèÊØÎÀ¾¯³¤\n______________________\n";
-	cout<<"ÇëÊäÈëÍæ¼ÒÈËÊı(8-12ÈË):";
+	cout<<"æ¬¢è¿æ¥åˆ°ç‹¼äººæ€æ¸¸æˆ\t\t\t æ³¨ï¼š10 11 12äººå±€å¼€è®¾çŒäºº  12äººå±€å¼€è®¾å®ˆå«è­¦é•¿\n______________________\n";
+	cout<<"è¯·è¾“å…¥ç©å®¶äººæ•°(8-12äºº):";
 	cin>>player_number;
 	while(player_number<8||player_number>12)
-	{ cout<<"ÇëÖØĞÂÊäÈë£¡\n"; cin>>player_number; }
+	{ cout<<"è¯·é‡æ–°è¾“å…¥ï¼\n"; cin>>player_number; }
 	system("cls");
-	cout<<"³õÊ¼»¯Éí·İÖĞ£¬ÇëÉÔµÈ.";
+	cout<<"åˆå§‹åŒ–èº«ä»½ä¸­ï¼Œè¯·ç¨ç­‰.";
 	for(int i=0;i<6;i++){
 		for(int j=0;j<12;j++){
 			cout<<".";
@@ -237,20 +237,20 @@ void before_game(){
 	system("cls");
 	
 	init_players();
-	cout<<"ÎÒµÄºÅÎ»:"<<my_number+1<<endl
-	<<"ÎÒµÄÉí·İ:";
+	cout<<"æˆ‘çš„å·ä½:"<<my_number+1<<endl
+	<<"æˆ‘çš„èº«ä»½:";
 	switch(players[my_number].type){
-		case nvwu: cout<<"Å®Î×\n";break;
-		case yuyanjia: cout<<"Ô¤ÑÔ¼Ò\n";break;
-		case cunmin: cout<<"´åÃñ\n";break;
-		case langren:cout<<"ÀÇÈË\n";break;  
-		case lieren:cout<<"ÁÔÈË\n"; break;  
-		case shouwei:cout<<"ÊØÎÀ\n";break;
+		case nvwu: cout<<"å¥³å·«\n";break;
+		case yuyanjia: cout<<"é¢„è¨€å®¶\n";break;
+		case cunmin: cout<<"æ‘æ°‘\n";break;
+		case langren:cout<<"ç‹¼äºº\n";break;  
+		case lieren:cout<<"çŒäºº\n"; break;  
+		case shouwei:cout<<"å®ˆå«\n";break;
 	}
 	change_daytime();
 	system("pause");
 	system("cls");
-	cout<<"ÓÎÏ·¼ÓÔØÖĞ.";int ppppp=rand()%3+2;
+	cout<<"æ¸¸æˆåŠ è½½ä¸­.";int ppppp=rand()%3+2;
 	for(int i=0;i<ppppp;i++){
 		for(int j=0;j<6;j++){
 			cout<<".";
@@ -261,7 +261,7 @@ void before_game(){
 	print();
 } 
  
-/*Ã¿Ò»Ìì¿ªÊ¼Ç°µÄ²Ù×÷*/
+/*æ¯ä¸€å¤©å¼€å§‹å‰çš„æ“ä½œ*/
 void something_before_everyday(){
 	change_night();
 	system("cls");
@@ -270,23 +270,23 @@ void something_before_everyday(){
 	cout<<"________________________";
 	gotoxy(0,8);
 	color(white);
-	cout<<"ÌìºÚ~Çë±ÕÑÛ~~~\n";
+	cout<<"å¤©é»‘~è¯·é—­çœ¼~~~\n";
 }
  
-/*ÊØÎÀ²Ù×÷*/
+/*å®ˆå«æ“ä½œ*/
 int shouweishou=0;
 int ShouWei(){
 	color(blue);
-	cout<<"ÊØÎÀ~ÇëÕöÑÛ~~\n";
+	cout<<"å®ˆå«~è¯·ççœ¼~~\n";
 	Sleep(1500);
-	cout<<"ÄãÒªÊØ»¤µÄÊÇ?\n";
+	cout<<"ä½ è¦å®ˆæŠ¤çš„æ˜¯?\n";
 	if(players[my_number].type==shouwei&&players[my_number].die_or_life == life){
 		cin>>shouweishou;
 		while(!(shouweishou>=1&&shouweishou<=player_number&&players[shouweishou-1].die_or_life == life)){
-			cout<<"ÇëÖØĞÂÊäÈë£¡\n";
+			cout<<"è¯·é‡æ–°è¾“å…¥ï¼\n";
 			cin>>shouweishou;
 		}
-		cout<<"Äã½ñÍíÒªÊØ»¤µÄÊÇ"<<shouweishou<<"ºÅ\n";
+		cout<<"ä½ ä»Šæ™šè¦å®ˆæŠ¤çš„æ˜¯"<<shouweishou<<"å·\n";
 		Sleep(1500); 
 		shouweishou--;
 	}else{
@@ -298,24 +298,24 @@ int ShouWei(){
 		}
 	}   
 	Sleep(2000);
-	cout<<"ÊØÎÀÇë±ÕÑÛ"<<endl<<endl;
+	cout<<"å®ˆå«è¯·é—­çœ¼"<<endl<<endl;
 	return shouweishou;
 } 
  
-/*ÀÇÈË²Ù×÷*/
+/*ç‹¼äººæ“ä½œ*/
 int LangRen(){
 	int langrensha=-1;
 	color(red);
-	cout<<"ÀÇÈË~ÇëÕöÑÛ~~~\n";
+	cout<<"ç‹¼äºº~è¯·ççœ¼~~~\n";
 	Sleep(1500);
-	cout<<"ÄãÃÇ½ñÍíÒªÉ±~Ë­~~??\n";
+	cout<<"ä½ ä»¬ä»Šæ™šè¦æ€~è°~~??\n";
 	if(players[my_number].type==langren&&players[my_number].die_or_life == life){
 		cin>>langrensha;
 		while(!(langrensha>=1&&langrensha<=player_number&&players[langrensha-1].die_or_life==life)){
-			cout<<"ÇëÖØĞÂÊäÈë!\n";
+			cout<<"è¯·é‡æ–°è¾“å…¥!\n";
 			cin>>langrensha;
 		}
-		cout<<"ÄãÃÇ½ñÍíÒªÉ±µÄÊÇ"<<langrensha--<<"ºÅ\n";
+		cout<<"ä½ ä»¬ä»Šæ™šè¦æ€çš„æ˜¯"<<langrensha--<<"å·\n";
 		Sleep(3500);
 	}else{
 		while(langrensha==-1 || players[langrensha].die_or_life == die || players[langrensha].type==langren){
@@ -323,58 +323,58 @@ int LangRen(){
 		}
 		Sleep(3000);
 	}
-	cout<<"ÀÇÈËÇë~±ÕÑÛ~~\n\n";
+	cout<<"ç‹¼äººè¯·~é—­çœ¼~~\n\n";
 	return langrensha;
 }
  
-/*Å®Î×²Ù×÷*/
+/*å¥³å·«æ“ä½œ*/
 int nvwujiu=0,nvwudu=0,is_nvwujiu=0,is_nvwudu=0;
 int NvWu(int langrensha){
 	color(purple);
-	cout<<"Å®Î×~~ÇëÕöÑÛ~~\n";
+	cout<<"å¥³å·«~~è¯·ççœ¼~~\n";
 	Sleep(2000);
 	if(players[my_number].type==nvwu&&players[my_number].die_or_life == life){
 		if(is_nvwujiu) 
-			cout<<"ÄãÒÑ¾­ÓÃ¹ı½âÒ©\n",Sleep(1500);
+			cout<<"ä½ å·²ç»ç”¨è¿‡è§£è¯\n",Sleep(1500);
 		else
 		{
-			cout<<"½ñÍí"<<langrensha+1<<"ºÅËÀÁË,ÄãÏëÓÃ½âÒ©Âğ£¿(1Ïë / 2²»Ïë)\n";
+			cout<<"ä»Šæ™š"<<langrensha+1<<"å·æ­»äº†,ä½ æƒ³ç”¨è§£è¯å—ï¼Ÿ(1æƒ³ / 2ä¸æƒ³)\n";
 			int is_nvwujie=0;
 			cin>>is_nvwujie;
 			while(is_nvwujie!=1&&is_nvwujie!=2){
-				cout<<"ÇëÖØĞÂÊäÈë\n";
+				cout<<"è¯·é‡æ–°è¾“å…¥\n";
 				cin>>is_nvwujie;
 			} 
 			if(is_nvwujie==1) {
 				Sleep(1000);
-				cout<<"ÒÑ¾­½â¾È"<<langrensha+1<<"ºÅ\n";
+				cout<<"å·²ç»è§£æ•‘"<<langrensha+1<<"å·\n";
 				nvwujiu=langrensha;
 			}
 			is_nvwujiu=1;
 		}
 		Sleep(1500);
-		if(::is_nvwudu) cout<<"ÄãÒÑ¾­ÓÃ¹ı½âÒ©\n",Sleep(1500);
+		if(::is_nvwudu) cout<<"ä½ å·²ç»ç”¨è¿‡è§£è¯\n",Sleep(1500);
 		else
 		{
-			cout<<"ÄãÏëÓÃ¶¾Ò©Âğ£¿£¨1Ïë / 2²»Ïë£©\n";
+			cout<<"ä½ æƒ³ç”¨æ¯’è¯å—ï¼Ÿï¼ˆ1æƒ³ / 2ä¸æƒ³ï¼‰\n";
 			Sleep(1500);
 			int is_nvwudu=0;
 			cin>>is_nvwudu;
 			while(is_nvwudu!=1&&is_nvwudu!=2){
-				cout<<"ÇëÖØĞÂÊäÈë\n";
+				cout<<"è¯·é‡æ–°è¾“å…¥\n";
 				cin>>is_nvwudu;
 			}   
 			if(is_nvwudu==1){
 				Sleep(1500);
-				cout<<"ÄãÏë¶¾Ë­£¿\n"; 
+				cout<<"ä½ æƒ³æ¯’è°ï¼Ÿ\n"; 
 				cin>>nvwudu;
 				while(!(nvwudu>=1&&nvwudu<=player_number&&players[nvwudu].die_or_life==life)){
-					cout<<"ÇëÖØĞÂÊäÈë\n";
+					cout<<"è¯·é‡æ–°è¾“å…¥\n";
 					cin>>nvwudu; 
 				}
 				nvwudu--;
 				Sleep(1500);
-				cout<<"ÒÑ¾­¶¾ËÀÁË"<<nvwudu+1<<"ºÅ\n";
+				cout<<"å·²ç»æ¯’æ­»äº†"<<nvwudu+1<<"å·\n";
 			}
 			::is_nvwudu=1;
 		}   
@@ -400,81 +400,81 @@ int NvWu(int langrensha){
 		}
 		
 	} 
-	cout<<"Å®Î×~Çë±ÕÑÛ~~\n\n";
-	return nvwujiu*10000+nvwudu;//´«»ØÁ½¸ö±äÁ¿£¬¡°¼ÓÃÜ¡±²Ù×÷ 
+	cout<<"å¥³å·«~è¯·é—­çœ¼~~\n\n";
+	return nvwujiu*10000+nvwudu;//ä¼ å›ä¸¤ä¸ªå˜é‡ï¼Œâ€œåŠ å¯†â€æ“ä½œ 
 }
  
 int yuyanjiabixutoupiao=-1;
-/*Ô¤ÑÔ¼Ò²Ù×÷*/
+/*é¢„è¨€å®¶æ“ä½œ*/
 void YuYanJia(){
 	color(green);
-	cout<<"Ô¤ÑÔ¼Ò~ÇëÕöÑÛ~~\n";
+	cout<<"é¢„è¨€å®¶~è¯·ççœ¼~~\n";
 	Sleep(2000);
 	if(players[my_number].type==yuyanjia&&players[my_number].die_or_life == life){
-		cout<<"ÇëÎÊÄãÏë²éÑéË­µÄÉí·İ\n";
+		cout<<"è¯·é—®ä½ æƒ³æŸ¥éªŒè°çš„èº«ä»½\n";
 		int p;
 		cin>>p;
 		while(!(p>=1&&p<=player_number)){
-			cout<<"ÇëÖØĞÂÊäÈë£¡\n";
+			cout<<"è¯·é‡æ–°è¾“å…¥ï¼\n";
 			cin>>p;
 		}
 		Sleep(2000);
-		cout<<p<<"ºÅµÄÉí·İÊÇ¡ª¡ª";
+		cout<<p<<"å·çš„èº«ä»½æ˜¯â€”â€”";
 		Sleep(1000);
 		if(players[p-1].type == langren){
-			cout<<"ÀÇÈË\n";
+			cout<<"ç‹¼äºº\n";
 			players[p-1].is_light = 1;
 		}else{
-			cout<<"ºÃÈË\n";
+			cout<<"å¥½äºº\n";
 			players[p-1].is_light = 2;
 		}
 	}else{
 		int p=-1;
 		while(p==-1||players[p].die_or_life==die||p==idxlieren)
 			p=rand()%player_number;
-		if(players[p].type==langren)//Ëø¶¨Ä¿±ê! 
+		if(players[p].type==langren)//é”å®šç›®æ ‡! 
 		{
 			yuyanjiabixutoupiao=p;
 		}
 	}
-	cout<<"Ô¤ÑÔ¼Ò~~Çë±ÕÑÛ~~\n";
+	cout<<"é¢„è¨€å®¶~~è¯·é—­çœ¼~~\n";
 }
  
-/*ºÚÒ¹²Ù×÷*/
+/*é»‘å¤œæ“ä½œ*/
 int LANGRENSHA=-1,NVWUDU=-1,NVWUJIU=-1,SHOUWEISHOU=-1; 
 void Night(){   
 	LANGRENSHA=-1,NVWUDU=-1,NVWUJIU=-1,SHOUWEISHOU=-1; 
 	
-	//Èç¹ûÓĞ12ÈË¾Ö£¬Ìí¼ÓÊØÎÀ 
+	//å¦‚æœæœ‰12äººå±€ï¼Œæ·»åŠ å®ˆå« 
 	if(player_number==12){
 		SHOUWEISHOU=ShouWei();
 		Sleep(2000);
 	} 
-	/*ÀÇÈË²¿·Ö*/
+	/*ç‹¼äººéƒ¨åˆ†*/
 	LANGRENSHA=LangRen();
 	Sleep(3500);
-	/*Å®Î×²¿·Ö*/ 
+	/*å¥³å·«éƒ¨åˆ†*/ 
 	int nvwu=NvWu(LANGRENSHA);
 	NVWUDU=nvwu%10+nvwu/10%10;
 	NVWUJIU=nvwu/10000%10+nvwu/100000%10;
 	Sleep(3000);
-	/*Ô¤ÑÔ¼Ò²¿·Ö*/
+	/*é¢„è¨€å®¶éƒ¨åˆ†*/
 	YuYanJia();
 	Sleep(2000);
 }
  
-/*ÁÔÈË²Ù×÷*/
+/*çŒäººæ“ä½œ*/
 void Lieren(){
 	int lierendai=-1;
-	cout<<idxlieren+1<<"ºÅÊÇÁÔÈË\n";
+	cout<<idxlieren+1<<"å·æ˜¯çŒäºº\n";
 	
 	players[idxlieren].is_light = 1;
 	Sleep(1000);
 	if(idxlieren==my_number){
-		cout<<"ÄãÏë´ø×ß¼¸ºÅ£¿\n";
+		cout<<"ä½ æƒ³å¸¦èµ°å‡ å·ï¼Ÿ\n";
 		cin>>lierendai;
 		while(lierendai<1||lierendai>player_number||players[lierendai].die_or_life==die){
-			cout<<"ÇëÖØĞÂÊäÈë£¡\n";
+			cout<<"è¯·é‡æ–°è¾“å…¥ï¼\n";
 			cin>>lierendai;
 		}
 		lierendai--;
@@ -485,13 +485,13 @@ void Lieren(){
 		}
 	}
 	Sleep(2000);
-	cout<<"ÁÔÈËÑ¡Ôñ´ø×ß"<<lierendai+1<<"ºÅ\n";
+	cout<<"çŒäººé€‰æ‹©å¸¦èµ°"<<lierendai+1<<"å·\n";
 	Sleep(2000);
 	players[lierendai].die_or_life = die;
 }
  
 void police_die();
-/*ÅĞ¶ÏË­ËÀÁË*/
+/*åˆ¤æ–­è°æ­»äº†*/
 void panduansiwang(){
 	system("cls");
 	print(); 
@@ -499,10 +499,10 @@ void panduansiwang(){
 	cout<<"________________________\n";
 	Sleep(3000);
 	color(white);
-	cout<<"ÌìÁÁÁË\n";
+	cout<<"å¤©äº®äº†\n";
 	Sleep(2000);
 	gotoxy(0,9);
-	cout<<"×òÍí";
+	cout<<"æ˜¨æ™š";
 	bool is_die[15]={false},is_die_lieren=false,flag=false;
 	for(int i=0;i<player_number;i++)
 	{
@@ -527,20 +527,20 @@ void panduansiwang(){
 	{
 		if(is_die[i])
 		{
-			if(flag) cout<<"ºÍ"<<i+1<<"ºÅ";
-			else cout<<i+1<<"ºÅ",flag=true;
+			if(flag) cout<<"å’Œ"<<i+1<<"å·";
+			else cout<<i+1<<"å·",flag=true;
 			if(i==idx_police) 
 				is_police_die=true;
 		}
 	}
-	if(flag) cout<<"ËÀÁË\n";
-	else cout<<"ÊÇÆ½°²Ò¹\n";
+	if(flag) cout<<"æ­»äº†\n";
+	else cout<<"æ˜¯å¹³å®‰å¤œ\n";
 	
 	if(is_die_lieren) Lieren();
 	if(is_police_die) police_die();
 }
  
-/*Ñ¡¾¯³¤*/
+/*é€‰è­¦é•¿*/
 void choose_police(){
 	system("cls");
 	print();
@@ -548,7 +548,7 @@ void choose_police(){
 	gotoxy(0,7);
 	cout<<"________________________\n";
 	color(yellow);
-	cout<<"ÏÂÃæ¿ªÊ¼Ñ¡¾Ù¾¯³¤£¬¸÷Î»²»ÄÜÑ¡¾Ù×Ô¼º~\n";
+	cout<<"ä¸‹é¢å¼€å§‹é€‰ä¸¾è­¦é•¿ï¼Œå„ä½ä¸èƒ½é€‰ä¸¾è‡ªå·±~\n";
 	int tong[100]={0},cannot[100],must[100]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
 	memset(cannot,-1,sizeof(cannot));
 	CHOOSE:
@@ -560,15 +560,15 @@ void choose_police(){
 		{
 			if(i==my_number)
 			{
-				cout<<"ÄãÒªÑ¡¾Ù¼¸ºÅ£¿\n";
+				cout<<"ä½ è¦é€‰ä¸¾å‡ å·ï¼Ÿ\n";
 				int n;
 				cin>>n;
 				while(n<1||n>player_number||n==i+1||players[n-1].die_or_life==die||!is_include(must,n-1,player_number))
 				{
-					cout<<"ÇëÖØĞÂÊäÈë!\n";
+					cout<<"è¯·é‡æ–°è¾“å…¥!\n";
 					cin>>n;
 				}
-				cout<<i+1<<"ºÅÑ¡¾Ù"<<n--<<"ºÅ\n";
+				cout<<i+1<<"å·é€‰ä¸¾"<<n--<<"å·\n";
 				tong[n]++;
 			}
 			else
@@ -576,7 +576,7 @@ void choose_police(){
 				int n=rand()%player_number;
 				while(n==i||players[n].die_or_life==die||!is_include(must,n,player_number))
 					n=rand()%player_number;
-				cout<<i+1<<"ºÅÑ¡¾Ù"<<n+1<<"ºÅ\n";
+				cout<<i+1<<"å·é€‰ä¸¾"<<n+1<<"å·\n";
 				tong[n]++;
 			}
 			Sleep(1500);
@@ -604,11 +604,11 @@ void choose_police(){
 		{
 			if(i==len-1)
 			{
-				cout<<maxn_arr[i]+1<<"ºÅÆ½Æ±\n"; 
+				cout<<maxn_arr[i]+1<<"å·å¹³ç¥¨\n"; 
 			}
 			else
 			{
-				cout<<maxn_arr[i]+1<<"ºÅ,";
+				cout<<maxn_arr[i]+1<<"å·,";
 			}
 		}
 		for(int i=0;i<len;i++)
@@ -623,13 +623,13 @@ void choose_police(){
 		color(white);
 		goto CHOOSE;
 	}
-	cout<<"¹§Ï²"<<idx_max+1<<"ºÅµ±Ñ¡¾¯³¤\n";
+	cout<<"æ­å–œ"<<idx_max+1<<"å·å½“é€‰è­¦é•¿\n";
 	Sleep(3000);
 	idx_police=idx_max;
 	return;
 }
  
-/*Í¶Æ±*/
+/*æŠ•ç¥¨*/
 int toupiao(){
 	int tong[100]={0},cannot[100]={},must[100]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}; 
 	memset(cannot,-1,sizeof(cannot));
@@ -637,7 +637,7 @@ int toupiao(){
 	color(blue);
 	cout<<"________________________\n";
 	color(white);
-	cout<<"ÏÂÃæ½øÈëÍ¶Æ±»·½Ú\n";
+	cout<<"ä¸‹é¢è¿›å…¥æŠ•ç¥¨ç¯èŠ‚\n";
 	memset(tong,0,sizeof(tong));
 	Sleep(2000);
 	TOUPIAO:
@@ -645,17 +645,17 @@ int toupiao(){
 		if(players[i].die_or_life == life&&!is_include(cannot,i,player_number)){
 			if(i==my_number){
 				color(white);
-				cout<<"ÄãÒªÍ¶¼¸ºÅ£¿\n";
+				cout<<"ä½ è¦æŠ•å‡ å·ï¼Ÿ\n";
 				int n;
 				cin>>n;
 				while(!(n>=1&&n<=player_number&&is_include(must,n-1,player_number))){
-					cout<<"ÇëÖØĞÂÊäÈë£¡\n";
+					cout<<"è¯·é‡æ–°è¾“å…¥ï¼\n";
 					cin>>n;
 				}
 				Sleep(2000);
-				cout<<setw(2)<<my_number+1<<"ºÅÍ¶ÁË"<<setw(2)<<n<<"ºÅ";
-				if(my_number==n-1) color(red),cout<<"¿ìÀ´¿´£¡ÕâÓĞ¸ö·è×ÓÍ¶×Ô¼º£¡"; 
-				if(i==idx_police) color(yellow),cout<<"(¾¯³¤)\n"; else cout<<"\n";
+				cout<<setw(2)<<my_number+1<<"å·æŠ•äº†"<<setw(2)<<n<<"å·";
+				if(my_number==n-1) color(red),cout<<"å¿«æ¥çœ‹ï¼è¿™æœ‰ä¸ªç–¯å­æŠ•è‡ªå·±ï¼"; 
+				if(i==idx_police) color(yellow),cout<<"(è­¦é•¿)\n"; else cout<<"\n";
 				if(i==idx_police) tong[n-1]++;
 				tong[n-1]++;
 			}else{
@@ -675,8 +675,8 @@ int toupiao(){
 							t=-1;
 					}
 				}
-				cout<<setw(2)<<i+1<<"ºÅ"<<"Í¶ÁË"<<setw(2)<<t+1<<"ºÅ";
-				if(i==idx_police) cout<<"(¾¯³¤2Æ±)\n"; else cout<<"\n";
+				cout<<setw(2)<<i+1<<"å·"<<"æŠ•äº†"<<setw(2)<<t+1<<"å·";
+				if(i==idx_police) cout<<"(è­¦é•¿2ç¥¨)\n"; else cout<<"\n";
 				if(i==idx_police) tong[t]++;
 				tong[t]++;  
 			}
@@ -706,11 +706,11 @@ int toupiao(){
 		{
 			if(i==len-1)
 			{
-				cout<<maxn_arr[i]+1<<"ºÅÆ½Æ±\n"; 
+				cout<<maxn_arr[i]+1<<"å·å¹³ç¥¨\n"; 
 			}
 			else
 			{
-				cout<<maxn_arr[i]+1<<"ºÅ,";
+				cout<<maxn_arr[i]+1<<"å·,";
 			}
 		}
 		for(int i=0;i<len;i++)
@@ -727,26 +727,26 @@ int toupiao(){
 		
 	}
 	
-	cout<<idx_max+1<<"ºÅ"<<"³ö¾Ö\n";
+	cout<<idx_max+1<<"å·"<<"å‡ºå±€\n";
 	Sleep(4000);
 	players[idx_max].die_or_life = die;
 	players[idx_max].killer = good;
 	return idx_max;
 }
  
-/*¾¯³¤ËÀÍö*/
+/*è­¦é•¿æ­»äº¡*/
 void police_die(){
 	color(yellow);
 	int type;
 	if(idx_police==my_number)
 	{
 		Sleep(1550);
-		cout<<"ÄãÊÇÏëËº»Ù¾¯»Õ»¹ÊÇÒÆ½»¾¯»Õ£¿£¨Ëº»ÙÊäÈë1£¬ÒÆ½»ÊäÈë2)";
+		cout<<"ä½ æ˜¯æƒ³æ’•æ¯è­¦å¾½è¿˜æ˜¯ç§»äº¤è­¦å¾½ï¼Ÿï¼ˆæ’•æ¯è¾“å…¥1ï¼Œç§»äº¤è¾“å…¥2)";
 		
 		cin>>type;
 		while(!(type==1||type==2))
 		{
-			cout<<"ÇëÖØĞÂÊäÈë£¡\n";
+			cout<<"è¯·é‡æ–°è¾“å…¥ï¼\n";
 			cin>>type;
 		}
 	}
@@ -755,7 +755,7 @@ void police_die(){
 	}
 	if(type==1)
 	{
-		cout<<"¾¯³¤Ñ¡ÔñËº»Ù¾¯»Õ\n";
+		cout<<"è­¦é•¿é€‰æ‹©æ’•æ¯è­¦å¾½\n";
 		Sleep(1000);
 		idx_police=-1;
 	}
@@ -764,63 +764,64 @@ void police_die(){
 		int lucky=-1;
 		while(lucky==-1||players[lucky].die_or_life==die)
 			lucky=rand()%player_number;
-		cout<<"¾¯³¤Ñ¡Ôñ°Ñ¾¯»ÕÒÆ½»¸ø"<<lucky+1<<"ºÅ\n";
+		cout<<"è­¦é•¿é€‰æ‹©æŠŠè­¦å¾½ç§»äº¤ç»™"<<lucky+1<<"å·\n";
 		Sleep(1500);
 		idx_police=lucky; 
 	}
 }
  
-/*¹ÊÊÂµÄ×îºó*/
+/*æ•…äº‹çš„æœ€å*/
 void the_end(){
 	system("cls");
 	switch(is_end()){
-		case 1:cout<<"ºÃÈËÊ¤Àû\n\n"; break;
-		case 2:cout<<"ÀÇÈËÊ¤Àû\n\n"; break;
-		case 3:cout<<"±¾¾ÖÆ½¾Ö\n\n"; break;
+		case 1:cout<<"å¥½äººèƒœåˆ©\n\n"; break;
+		case 2:cout<<"ç‹¼äººèƒœåˆ©\n\n"; break;
+		case 3:cout<<"æœ¬å±€å¹³å±€\n\n"; break;
 	}
 	for(int i=0;i<player_number;i++){
-		cout<<i+1<<"ºÅÎ»:\t";
+		cout<<i+1<<"å·ä½:\t";
 		switch(players[i].type){
-			case nvwu: cout<<"Å®Î×\t";break;
-			case yuyanjia: cout<<"Ô¤ÑÔ¼Ò\t";break;
-			case cunmin: cout<<"´åÃñ\t";break;
-			case langren:cout<<"ÀÇÈË\t";break;
-			case lieren:cout<<"ÁÔÈË\t"; break;  
-			case shouwei:cout<<"ÊØÎÀ\t";break;  
+			case nvwu: cout<<"å¥³å·«\t";break;
+			case yuyanjia: cout<<"é¢„è¨€å®¶\t";break;
+			case cunmin: cout<<"æ‘æ°‘\t";break;
+			case langren:cout<<"ç‹¼äºº\t";break;
+			case lieren:cout<<"çŒäºº\t"; break;  
+			case shouwei:cout<<"å®ˆå«\t";break;  
 		} 
-		cout<<"×îÖÕ";
+		cout<<"æœ€ç»ˆ";
 		switch(players[i].killer){
-			case nvwu:cout<<"±»Å®Î×¶¾ËÀ\n"; break;
-			case langren:cout<<"±»ÀÇÈËÉ±ËÀ\n"; break;
-			case good:cout<<"±»Í¶Æ±³ö¾Ö\n"; break;
-			case lieren:cout<<"±»ÁÔÈË´ø×ß\n";break;
-			default :cout<<"´æ»î\n";
+			case nvwu:cout<<"è¢«å¥³å·«æ¯’æ­»\n"; break;
+			case langren:cout<<"è¢«ç‹¼äººæ€æ­»\n"; break;
+			case good:cout<<"è¢«æŠ•ç¥¨å‡ºå±€\n"; break;
+			case lieren:cout<<"è¢«çŒäººå¸¦èµ°\n";break;
+			default :cout<<"å­˜æ´»\n";
 		}
 		cout<<endl;
 	}
 }
  
-/*Ö÷º¯Êı*/
+/*ä¸»å‡½æ•°*/
 int main(){
+	SetConsoleOutputCP(65001);
 	int wheel=0; 
 	before_game();
 	while(!is_end()){
-		//ºÚÒ¹×¼±¸ 
+		//é»‘å¤œå‡†å¤‡ 
 		something_before_everyday();
 		Sleep(1500); 
 		
-		//ºÚÒ¹²¿·Ö 
-		Night(); //½øÈëºÚÒ¹£¡ 
-		change_daytime(); //»»Ìì 
+		//é»‘å¤œéƒ¨åˆ† 
+		Night(); //è¿›å…¥é»‘å¤œï¼ 
+		change_daytime(); //æ¢å¤© 
 		
-		//ÌìÁÁÁË 
-		panduansiwang();//ÅĞ¶ÏË­ËÀÁË 
+		//å¤©äº®äº† 
+		panduansiwang();//åˆ¤æ–­è°æ­»äº† 
 		Sleep(2000);
 		system("cls");
 		print();
 		if(is_end()) break;
 		
-		//Ñ¡¾¯³¤ 
+		//é€‰è­¦é•¿ 
 		if(!wheel&&player_number==12)
 		{
 			choose_police();
@@ -828,12 +829,12 @@ int main(){
 			print();
 		}
 		
-		//Í¶Æ±»·½Ú 
-		int idx_max=toupiao();//Æ±Êı×î¶àµÄÈË 
+		//æŠ•ç¥¨ç¯èŠ‚ 
+		int idx_max=toupiao();//ç¥¨æ•°æœ€å¤šçš„äºº 
 		if(idx_max==idx_police){
 			police_die();
 		}
-		if(players[idx_max].type==lieren){//Æô¶¯ÁÔÈË³ÌĞò 
+		if(players[idx_max].type==lieren){//å¯åŠ¨çŒäººç¨‹åº 
 			Lieren();
 			if(is_end()) break;
 		}

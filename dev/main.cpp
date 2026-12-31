@@ -29,6 +29,9 @@
      clock.h           - 时间工具
      md5.h             - MD5 校验工具
      sha.h             - SHA-256 / SHA-512 校验工具
+     dupfind.h         - 重复文件查找
+     nettools.h        - 网络小工具
+     cli.h             - 命令行模式
      randgen.h         - 随机生成器
      batchrename.h     - 批量重命名
      texttools.h       - 文本处理套件
@@ -47,6 +50,9 @@
 #include "clock.h"
 #include "md5.h"
 #include "sha.h"
+#include "dupfind.h"
+#include "nettools.h"
+#include "cli.h"
 #include "randgen.h"
 #include "batchrename.h"
 #include "texttools.h"
@@ -124,7 +130,6 @@ static void RunFullInitialize()
 	EnsureSettingsFile();//按出厂默认值重建 settings.ini
 	//内存里的设置也要跟着复位, 否则本次会话还显示旧主题/旧语言
 	g_lang="zh_cn";
-	testuserflag=0;
 	lastuserflag=0;
 	lastusername="";
 	lastpasshash="";
@@ -233,6 +238,8 @@ static string EntryPointTitle(const string& key)
 	if(key=="clock")       return Z("时间工具","Time tool");
 	if(key=="md5")         return Z("MD5 校验工具","MD5 checksum tool");
 	if(key=="sha")         return Z("SHA 校验工具","SHA checksum tool");
+	if(key=="dupfind")     return Z("重复文件查找","Duplicate file finder");
+	if(key=="nettools")    return Z("网络小工具","Network tools");
 	if(key=="randgen")     return Z("随机生成器","Random generator");
 	if(key=="batchrename") return Z("批量重命名","Batch rename");
 	if(key=="texttools")   return Z("文本处理套件","Text toolkit");
@@ -330,6 +337,16 @@ static void PrintGameCredit()
 { 
 	//其他指令
 	SetConsoleOutputCP(65001);
+
+	//命令行模式: --version / --help / --tool ... 处理完直接退出。
+	//放在最前面: 不经过启动方式切换(不会重开窗口), 也不读配置 / 进向导 / 查更新。
+	{
+		int cliCode=0;
+		if(CliTryRun(cliCode))
+		{
+			return cliCode;
+		}
+	}
 
 	//按设置里的"启动方式"处理窗口: cmd / powershell / powershell_admin(见 common.cpp)。
 	//这是"程序内实现"的, 换到任何电脑都生效, 不依赖系统的默认终端设置。
@@ -855,13 +872,6 @@ static void PrintGameCredit()
 		{
 			if(IsLogFlag==1)
 			{
-				if(now_user=="test")
-				{
-					clearScreen();
-					cout<<Z("访客不可以管理账户哦!","The guest account cannot manage accounts!")<<'\n';
-					Sleep(2000);
-					goto main;
-				}
 				zhanghuguanliyanzheng:
 				clearScreen();
 				cout<<Z("该部分内容受密码保护, 5秒钟后跳转至密码验证! (验证时输入0视为退出)","This section is password protected. Password verification starts in 5 seconds. (Type 0 to cancel)")<<'\n';
@@ -1382,7 +1392,7 @@ if(3==4)//small_games
 			cout<<Z("用户 ","User ")<<DisplayUser()<<Z("  欢迎您!",", welcome!")<<'\n';
 			cout<<Z("0.返回游戏大厅","0. Back to the game hall")<<'\n';
 			cout<<Z("1.新游戏","1. New game")<<'\n';
-			cout<<Z("本游戏没有记录保存功能!本游戏记录剩余地雷数量的功能有bug,您可以把90看成9.0,但刚开始的10是10","This game does not save records! The remaining-mine counter is buggy: read 90 as 9.0, but the initial 10 means 10.")<<'\n';
+			cout<<Z("本游戏没有记录保存功能!","This game does not save records!")<<'\n';
 			PrintGameCredit();
 			int tmp2;
 			tmp2=ReadInt();
@@ -1545,8 +1555,8 @@ if(3==4)//small_games
 	
 	if(3==4)
 	{
-		//Win工具箱分三页: 选项超过 10 个以后, 一屏塞不下也没法一眼扫完
-		static int svcPage=0;   //0/1/2 = 第1/2/3页; 从工具返回时停在原页
+		//Win工具箱分四页: 选项超过 10 个以后, 一屏塞不下也没法一眼扫完
+		static int svcPage=0;   //0/1/2/3 = 第1/2/3/4页; 从工具返回时停在原页
 		SERVICES:
 		{
 			//回到工具箱这一层就算"走出来了", 断点记录清掉
@@ -1576,24 +1586,29 @@ if(3==4)//small_games
 				pg.Add(Z("4.正则表达式测试","4. Regex tester"));
 				pg.Add(Z("5.文本差异比对","5. Text diff"));
 			}
-			else
+			else if(svcPage==2)
 			{
 				pg.Add(Z("1.进制转换工具","1. Base converter"));
 				pg.Add(Z("2.随机生成器","2. Random generator"));
 				pg.Add(Z("3.批量重命名","3. Batch rename"));
 				pg.Add(Z("4.文本处理套件","4. Text toolkit"));
 			}
+			else
+			{
+				pg.Add(Z("1.重复文件查找","1. Duplicate file finder"));
+				pg.Add(Z("2.网络小工具","2. Network tools"));
+			}
 
 			pg.Blank();
-			pg.Add(Z("第 ","Page ")+to_string(svcPage+1)+Z(" / 3 页    N:下一页    P:上一页",
-			                                               " / 3    N: next    P: previous"));
+			pg.Add(Z("第 ","Page ")+to_string(svcPage+1)+Z(" / 4 页    N:下一页    P:上一页",
+			                                               " / 4    N: next    P: previous"));
 			pg.Draw(Z("Win工具箱","Win toolbox"));
 		}
 		ccb();
 		string tmppp=PressTest("0 1 2 3 4 5 N P");
 		if(tmppp=="N")
 		{
-			if(svcPage<2) svcPage++;
+			if(svcPage<3) svcPage++;
 			goto SERVICES;
 		}
 		if(tmppp=="P")
@@ -1625,6 +1640,12 @@ if(3==4)//small_games
 			else if(tmppp=="2") tmppp="C";
 			else if(tmppp=="3") tmppp="D";
 			else if(tmppp=="4") tmppp="E";
+		}
+		if(svcPage==3)
+		{
+			//第四页: 1 重复文件查找, 2 网络小工具
+			if(tmppp=="1") tmppp="F";
+			else if(tmppp=="2") tmppp="G";
 		}
 		if(tmppp=="0")
 		{
@@ -1740,6 +1761,22 @@ if(3==4)//small_games
 		{
 			SetEntryPoint("texttools");
 			texttools_main();
+			ClearEntryPoint();
+			clearScreen();
+			goto SERVICES;
+		}
+		else if(tmppp=="F"||tmppp=="f")
+		{
+			SetEntryPoint("dupfind");
+			dupfind_main();
+			ClearEntryPoint();
+			clearScreen();
+			goto SERVICES;
+		}
+		else if(tmppp=="G"||tmppp=="g")
+		{
+			SetEntryPoint("nettools");
+			nettools_main();
 			ClearEntryPoint();
 			clearScreen();
 			goto SERVICES;

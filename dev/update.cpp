@@ -136,6 +136,51 @@ static string showUpdatePrompt(const string& version, const string& notes)
     return PressTest("U E Y");
 }
 
+//从下载链接的文件名里找形如 x.y.z 的版本号(找不到返回空串)
+//用途: 官网 version.txt 的 version 和 file 曾经不同步过(提示 1.1.2 却下 1.1.3), 拿它做个提醒
+static string versionFromFileName(const string& fileUrl)
+{
+    string name = fileUrl;
+    size_t q = name.find('?');
+    if(q != string::npos) name = name.substr(0, q);
+    size_t slash = name.find_last_of('/');
+    if(slash != string::npos) name = name.substr(slash + 1);
+    string found = "";
+    size_t i = 0;
+    while(i < name.size())
+    {
+        if(name[i] < '0' || name[i] > '9')
+        {
+            i++;
+            continue;
+        }
+        size_t j = i;
+        int parts = 0;
+        while(j < name.size() && parts < 3)
+        {
+            size_t st = j;
+            while(j < name.size() && name[j] >= '0' && name[j] <= '9') j++;
+            if(j == st) break;
+            parts++;
+            if(parts < 3)
+            {
+                if(j < name.size() && name[j] == '.') j++;
+                else { parts = 0; break; }
+            }
+        }
+        if(parts == 3)
+        {
+            found = name.substr(i, j - i);
+            i = j;
+        }
+        else
+        {
+            i++;
+        }
+    }
+    return found;
+}
+
 //下载安装包
 static void doDownload(const map<string,string>& kv)
 {
@@ -153,6 +198,22 @@ static void doDownload(const map<string,string>& kv)
         string cmd = "start \"\" \"" + pageUrl + "\"";
         system(cmd.c_str());
         return;
+    }
+
+    //防呆: 文件名里能认出另一个版本号时先问一声, 免得白下一个旧包
+    //(官网的 version 和 file 两行曾经出现过不同步)
+    string verInName = versionFromFileName(fileUrl);
+    if(!verInName.empty() && kv.count("version") && verInName != kv.at("version"))
+    {
+        clearScreen();
+        cout<<Z("注意: 下载链接里的版本(","Note: the download link is for version ")<<verInName
+            <<Z(")与官网提示的新版本(","), but the site announces ")<<kv.at("version")<<Z(")不一致。",".")<<'\n';
+        cout<<Z("可能是官网的更新信息还没同步, 仍要下载吗? (Y/N): ","The site info may be out of sync. Download anyway? (Y/N): ");
+        string yn = PressTest("Y N");
+        if(yn != "Y" && yn != "y")
+        {
+            return;
+        }
     }
 
     //从 URL 里取出文件名

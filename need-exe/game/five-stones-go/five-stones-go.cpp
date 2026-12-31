@@ -27,8 +27,8 @@ constexpr int N=25;
 typedef long long LL;
 LL fx[4][2]={{1,1},{1,0},{0,1},{1,-1}};
 LL Q,GG;
-string C[20]={"¡ñ","¡ğ","©€","¨T","¨U","¨X","¨^","¨[","¨a","?"};//©ï
-void color_fsg(LL a){//ÑÕÉ«º¯Êı
+string C[20]={"â—","â—‹","ï¹¢","â•","â•‘","â•”","â•š","â•—","â•","?"};//â•‹
+void color_fsg(LL a){//é¢œè‰²å‡½æ•°
 	SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE),a);
 }
 void gotoxy_fsg(LL x,LL y){
@@ -164,6 +164,7 @@ struct Gomoku{
 } A;
 int main()
 {
+	SetConsoleOutputCP(65001);
 	for (;;)
 	{
 		A.reset_fsg();

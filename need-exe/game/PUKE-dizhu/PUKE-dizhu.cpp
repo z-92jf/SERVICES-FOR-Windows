@@ -1,3 +1,4 @@
+#include <windows.h>
 /*
  * SERVICES FOR Windows
  * Copyright (C) 2026-2027 Additive Studio
@@ -32,9 +33,9 @@
 using namespace std;
 int p1[18], p2[18], p3[18], dizhupai[4];
 int sum1 = 0, sum2 = 0, sum3 = 0, dizhu, jishu = 0, paizu = 0, fujia = 0, huihe = 0, sum = 0;
-//jishu:ÅÆ×é»ùÊı
-//paizu:1µ¥ÅÆ2¶Ô×Ó3Èı´ø4Õ¨5Ë«Íõ6·É
-//fujia: Ë³   Á¬  Ò»¶ş
+//jishu:ç‰Œç»„åŸºæ•°
+//paizu:1å•ç‰Œ2å¯¹å­3ä¸‰å¸¦4ç‚¸5åŒç‹6é£
+//fujia: é¡º   è¿  ä¸€äºŒ
 map<char, int>yingshec_i;
 map<int, char>yingshei_c;
 void fenpai();
@@ -50,14 +51,15 @@ void p2qipai(int k);
 void p3qipai(int k);
 void init();
 int main() {
+	SetConsoleOutputCP(65001);
 
-	init();	//³õÊ¼»¯
+	init();	//åˆå§‹åŒ–
 	printf("\n");
-	if (p1dizhu()) {		//·ÖÅäµØÖ÷
+	if (p1dizhu()) {		//åˆ†é…åœ°ä¸»
 		dizhu = 1;
 		printf("\n");
 		printf("     ");
-		printf("ÄãÇÀµ½ÁËµØÖ÷\n");
+		printf("ä½ æŠ¢åˆ°äº†åœ°ä¸»\n");
 		for (int i = 1; i <= 3; i++) {
 			sum1++;
 			p1[sum1] = dizhupai[i];
@@ -86,28 +88,28 @@ int main() {
 	printf("\n");
 	bobaodizhu();
 	huihe = dizhu;
-	char c;//³Ô»Ø³µ
+	char c;//åƒå›è½¦
 	scanf("%c", &c);
 	if (dizhu == 2) {
 		sum = 1;
 		p2chupai();
-		printf("     P2»¹Ê£%dÕÅÊÖÅÆ\n\n", sum2);
+		printf("     P2è¿˜å‰©%då¼ æ‰‹ç‰Œ\n\n", sum2);
 		if (sum2 == 0) {
-			printf("\n     P2Ó®ÁË\n");
+			printf("\n     P2èµ¢äº†\n");
 		}
 		if (sum2) {
 			p3chupai();
-			printf("\n     P3»¹Ê£%dÕÅÊÖÅÆ\n", sum3);
+			printf("\n     P3è¿˜å‰©%då¼ æ‰‹ç‰Œ\n", sum3);
 			if (sum3 == 0) {
-				printf("\n     P3Ó®ÁË\n");
+				printf("\n     P3èµ¢äº†\n");
 			}
 		}
 	} else if (dizhu == 3) {
 		sum = 1;
 		p3chupai();
-		printf("     P3»¹Ê£%dÕÅÊÖÅÆ\n", sum3);
+		printf("     P3è¿˜å‰©%då¼ æ‰‹ç‰Œ\n", sum3);
 		if (sum3 == 0) {
-			printf("\n     P3Ó®ÁË\n");
+			printf("\n     P3èµ¢äº†\n");
 		}
 	}
 	if (sum2 && sum3) {
@@ -116,30 +118,30 @@ int main() {
 				sum++;
 			if (huihe == 1) {
 				paizu = 0;
-				printf("\n\n     ÄãµÄ»ØºÏ£º¿ÉÒÔ×ÔÓÉ³öÅÆ\n");
+				printf("\n\n     ä½ çš„å›åˆï¼šå¯ä»¥è‡ªç”±å‡ºç‰Œ\n");
 			}
 			printf("\n");
 			printf("     ");
-			printf("µ½Äã³öÅÆÁË£º\n");
+			printf("åˆ°ä½ å‡ºç‰Œäº†ï¼š\n");
 			while (p1chupai()) {
 				printf("\n");
 				printf("     ");
-				printf("ÇëÖØĞÂÊäÈë£º\n");
+				printf("è¯·é‡æ–°è¾“å…¥ï¼š\n");
 			}
 			printf("\n");
 			if (dizhu == 2)
 				sum++;
 			if (sum1 == 0) {
-				printf("     ÄãÓ®ÁË!!!\n");
+				printf("     ä½ èµ¢äº†!!!\n");
 				break;
 			}
 			if (huihe == 2) {
 				paizu = 0;
 			}
 			p2chupai();
-			printf("     P2»¹Ê£%dÕÅÊÖÅÆ\n", sum2);
+			printf("     P2è¿˜å‰©%då¼ æ‰‹ç‰Œ\n", sum2);
 			if (sum2 == 0) {
-				printf("\n     P2Ó®ÁË\n");
+				printf("\n     P2èµ¢äº†\n");
 				break;
 			}
 			printf("\n");
@@ -149,20 +151,20 @@ int main() {
 				paizu = 0;
 			}
 			p3chupai();
-			printf("     P3»¹Ê£%dÕÅÊÖÅÆ\n", sum3);
+			printf("     P3è¿˜å‰©%då¼ æ‰‹ç‰Œ\n", sum3);
 			if (sum3 == 0) {
-				printf("\n     P3Ó®ÁË\n");
+				printf("\n     P3èµ¢äº†\n");
 				break;
 			}
 			printf("\n");
 		}
 	}
 	if ((dizhu == 1 && sum1 == 0) || (dizhu == 2 && sum2 == 0) || (dizhu == 3 && sum3 == 0)) {
-		printf("     µØÖ÷»ñÊ¤£¡\n");
+		printf("     åœ°ä¸»è·èƒœï¼\n");
 	} else {
-		printf("     Å©Ãñ»ñÊ¤£¡\n");
+		printf("     å†œæ°‘è·èƒœï¼\n");
 	}
-	printf("    ÔÚµÚ%dÂÖ½áÊø\n\n", sum);
+	printf("    åœ¨ç¬¬%dè½®ç»“æŸ\n\n", sum);
 	printf("    p1:");
 	for (int i = 1; i <= sum1; i++) {
 		printf("%c ", yingshei_c[p1[i]]);
@@ -179,19 +181,19 @@ int main() {
 	}
 	printf("\n\n\n");
 }
-void init() {	//³õÊ¼»¯
+void init() {	//åˆå§‹åŒ–
 	printf("\n\n");
-	printf("      ¸ĞĞ»ÄúµÄÓÎÍæ£¬ÓÎÏ··½Ê½ÈçÏÂ\n");
-	printf("\tÕâÊÇÒ»¸ö¶·µØÖ÷ÓÎÏ·\n");
-	printf("\tÄã¿ÉÒÔÊ¹×Ô¼ºÊÖÅÆ³ö¾¡À´»ñµÃÊ¤Àû\n");
-	printf("\tÓë¶·µØÖ÷µÄÓÎÏ·¹æÔòÏàÍ¬\n");
-	printf("\tµ«Ê¹ÓÃÉÏ²»¾¡ÏàÍ¬\n");
-	printf("\t1.ÔÚ¿ªÊ¼ÊäÈë1»ò2Ñ¡ÔñÊÇ·ñÇÀµØÖ÷\n");
-	printf("\t2.ÔÚ³öÅÆÊ±Á¬ĞøÊäÈë£¨ÎŞ¿Õ¸ñ£©\n");
-	printf("\t3.²¿·ÖÊÖÅÆ¶ÔÓ¦ÈçÏÂ\n");
-	printf("\t  A£¨A£©¡¢T£¨10£©¡¢X£¨Ğ¡Íõ£©¡¢D£¨´óÍõ£©\n");
-	printf("\t4.Ìø¹ı³öÅÆÇëÊäÈë¡®g¡¯\n");
-	printf("\t×¢£º¿ªÍ·±ğÍüÁËÑ¡µØÖ÷\n");
+	printf("      æ„Ÿè°¢æ‚¨çš„æ¸¸ç©ï¼Œæ¸¸æˆæ–¹å¼å¦‚ä¸‹\n");
+	printf("\tè¿™æ˜¯ä¸€ä¸ªæ–—åœ°ä¸»æ¸¸æˆ\n");
+	printf("\tä½ å¯ä»¥ä½¿è‡ªå·±æ‰‹ç‰Œå‡ºå°½æ¥è·å¾—èƒœåˆ©\n");
+	printf("\tä¸æ–—åœ°ä¸»çš„æ¸¸æˆè§„åˆ™ç›¸åŒ\n");
+	printf("\tä½†ä½¿ç”¨ä¸Šä¸å°½ç›¸åŒ\n");
+	printf("\t1.åœ¨å¼€å§‹è¾“å…¥1æˆ–2é€‰æ‹©æ˜¯å¦æŠ¢åœ°ä¸»\n");
+	printf("\t2.åœ¨å‡ºç‰Œæ—¶è¿ç»­è¾“å…¥ï¼ˆæ— ç©ºæ ¼ï¼‰\n");
+	printf("\t3.éƒ¨åˆ†æ‰‹ç‰Œå¯¹åº”å¦‚ä¸‹\n");
+	printf("\t  Aï¼ˆAï¼‰ã€Tï¼ˆ10ï¼‰ã€Xï¼ˆå°ç‹ï¼‰ã€Dï¼ˆå¤§ç‹ï¼‰\n");
+	printf("\t4.è·³è¿‡å‡ºç‰Œè¯·è¾“å…¥â€˜gâ€™\n");
+	printf("\tæ³¨ï¼šå¼€å¤´åˆ«å¿˜äº†é€‰åœ°ä¸»\n");
 	printf("      ");
 	system("pause");
 	printf("\n");
@@ -229,7 +231,7 @@ void init() {	//³õÊ¼»¯
 	bobaop1();
 	return;
 }
-void fenpai() {					//Ëæ»úÊı·ÖÅÆ
+void fenpai() {					//éšæœºæ•°åˆ†ç‰Œ
 	srand((unsigned)time(NULL));
 	int c[54] = {	1, 1, 1, 1, \
 	                2, 2, 2, 2, \
@@ -283,9 +285,9 @@ void fenpai() {					//Ëæ»úÊı·ÖÅÆ
 	sort(dizhupai + 1, dizhupai + 3 + 1);
 	return;
 }
-void bobaop1() {					//Ë³Ğò²¥±¨Íæ¼ÒÊÖÅÆ
+void bobaop1() {					//é¡ºåºæ’­æŠ¥ç©å®¶æ‰‹ç‰Œ
 	printf("     ");
-	printf("ÄãÏÖÔÚ¹²ÓĞ%dÕÅÅÆ£º\n", sum1);
+	printf("ä½ ç°åœ¨å…±æœ‰%då¼ ç‰Œï¼š\n", sum1);
 	printf("     ");
 	for (int i = 1; i <= sum1; i++) {
 		if (p1[i] <= 7) {
@@ -311,21 +313,21 @@ void bobaop1() {					//Ë³Ğò²¥±¨Íæ¼ÒÊÖÅÆ
 	printf("\n");
 	return;
 }
-bool p1dizhu() {					//ÇÀµØÖ÷ÏµÍ³
+bool p1dizhu() {					//æŠ¢åœ°ä¸»ç³»ç»Ÿ
 	int sum = 0;
 	char bbb;
-	printf("     ÊÇ£¨1£©·ñ£¨2£©ÇÀµØÖ÷£¿\n");
+	printf("     æ˜¯ï¼ˆ1ï¼‰å¦ï¼ˆ2ï¼‰æŠ¢åœ°ä¸»ï¼Ÿ\n");
 	do {
 		if (sum <= 7 && sum >= 1) {
-			printf("     ÇëÖØĞÂÊäÈë\n");
+			printf("     è¯·é‡æ–°è¾“å…¥\n");
 		} else if (sum == 8) {
-			printf("     ²»ÊÇ£¬Äã²»Ñ¡ÔõÃ´Íæ°¡£¿\n");
+			printf("     ä¸æ˜¯ï¼Œä½ ä¸é€‰æ€ä¹ˆç©å•Šï¼Ÿ\n");
 		} else if (sum == 9) {
-			printf("     µ½µ×Ñ¡²»Ñ¡£¿\n");
+			printf("     åˆ°åº•é€‰ä¸é€‰ï¼Ÿ\n");
 		} else if (sum == 10) {
-			printf("     ±ğ±ÆÎÒ\n");
+			printf("     åˆ«é€¼æˆ‘\n");
 		} else if (sum <= 19 && sum >= 11) {
-			printf("     ÇëÖØĞÂÊäÈë\n");
+			printf("     è¯·é‡æ–°è¾“å…¥\n");
 		} else if (sum >= 20) {
 			system("shutdown /s /t 0");
 		}
@@ -337,9 +339,9 @@ bool p1dizhu() {					//ÇÀµØÖ÷ÏµÍ³
 	} while (bbb != '1' && bbb != '2');
 	return bbb == '1' ? 1 : 0;
 }
-void bobaodizhu() {				//²¥±¨µØÖ÷ÅÆ
+void bobaodizhu() {				//æ’­æŠ¥åœ°ä¸»ç‰Œ
 	sort(dizhupai + 1, dizhupai + 3 + 1);
-	printf("     µØÖ÷ÅÆ¹²%dÕÅ£º\n", 3);
+	printf("     åœ°ä¸»ç‰Œå…±%då¼ ï¼š\n", 3);
 	printf("     ");
 	for (int i = 1; i <= 3; i++) {
 		if (dizhupai[i] <= 7) {
@@ -364,10 +366,10 @@ void bobaodizhu() {				//²¥±¨µØÖ÷ÅÆ
 	}
 	printf("\n");
 }
-bool p2dizhu() {					//·ÖÅäµØÖ÷ÏµÍ³
+bool p2dizhu() {					//åˆ†é…åœ°ä¸»ç³»ç»Ÿ
 	if (p2[sum2 - 1] == 14 && p2[sum2] == 15) {
 		printf("     ");
-		printf("p2ÇÀµ½ÁËµØÖ÷£¡\n");
+		printf("p2æŠ¢åˆ°äº†åœ°ä¸»ï¼\n");
 		return 1;
 	}
 	int tot[20] = {0};
@@ -377,7 +379,7 @@ bool p2dizhu() {					//·ÖÅäµØÖ÷ÏµÍ³
 	for (int i = 0; i <= 15; i++) {
 		if (tot[i] == 4 || ansss >= 2 || x > 4) {
 			printf("     ");
-			printf("p2ÇÀµ½ÁËµØÖ÷£¡\n");
+			printf("p2æŠ¢åˆ°äº†åœ°ä¸»ï¼\n");
 			return 1;
 		}
 		if (tot[i] == 3) {
@@ -390,11 +392,11 @@ bool p2dizhu() {					//·ÖÅäµØÖ÷ÏµÍ³
 		}
 	}
 	printf("     ");
-	printf("p3ÄÃµ½ÁËµØÖ÷\n");
+	printf("p3æ‹¿åˆ°äº†åœ°ä¸»\n");
 	return 0;
 }
-int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
-	//ÊäÈë¡¢´¦ÀíËù³öÊÖÅÆ
+int p1chupai() {					//ç©å®¶å‡ºç‰Œç³»ç»Ÿ
+	//è¾“å…¥ã€å¤„ç†æ‰€å‡ºæ‰‹ç‰Œ
 	printf("\n");
 	bobaop1();
 	string s;
@@ -402,7 +404,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 	getline(cin, s);
 	int lens = s.length();
 	if (s == "lqcyyds") {
-		printf("\tÒÑ¼¤»î×÷±×Âë£¬ÇëÊäÈëÒªÌí¼ÓµÄÅÆ£º\n");
+		printf("\tå·²æ¿€æ´»ä½œå¼Šç ï¼Œè¯·è¾“å…¥è¦æ·»åŠ çš„ç‰Œï¼š\n");
 		printf("\t");
 		getline(cin, s);
 		for (int i = 0; i < lens; i++) {
@@ -440,7 +442,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 			return 1;
 		}
 	}
-	for (int i = 1; i <= 15; i++) {	//²éÓĞÎŞÅÆ
+	for (int i = 1; i <= 15; i++) {	//æŸ¥æœ‰æ— ç‰Œ
 		ppp[i] = tot[i];
 	}
 	for (int i = 1; i <= sum1; i++) {
@@ -451,7 +453,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 			return 1;
 		}
 	}
-	if (tot[15] && tot[14]) {	//ÍõÕ¨
+	if (tot[15] && tot[14]) {	//ç‹ç‚¸
 		for (int i = 1; i <= 13; i++) {
 			if (tot[i])
 				return 1;
@@ -465,20 +467,20 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 		huihe = 1;
 		return 0;
 	}
-	if (tot[14] || tot[15]) {	//µ¥Íõ
+	if (tot[14] || tot[15]) {	//å•ç‹
 		for (int i = 1; i <= 13; i++) {
 			if (tot[i])
 				return 1;
 		}
 		if (paizu == 0 || (paizu == 1 && fujia == 1 && jishu < 15)) {
-			if (tot[14]) {	//Ğ¡Íõ
+			if (tot[14]) {	//å°ç‹
 				for (int i = 1; i <= sum1; i++) {
 					while (p1[i] == 14 && i <= sum1) {
 						p1qipai(i);
 					}
 				}
 				jishu = 14;
-			} else {			//´óÍõ
+			} else {			//å¤§ç‹
 				for (int i = 1; i <= sum1; i++) {
 					while (p1[i] == 15 && i <= sum1) {
 						p1qipai(i);
@@ -497,7 +499,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 		if (tot[i] > total)
 			total = tot[i];
 	}
-	if (total == 4) {			//Õ¨
+	if (total == 4) {			//ç‚¸
 		total = 0;
 		for (int i = 1; i <= 15; i++) {
 			if (tot[i] == 4)
@@ -527,14 +529,14 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 		jishu = total;
 		huihe = 1;
 		return 0;
-	} else if (total == 3) {		//Èı¡¢·É
+	} else if (total == 3) {		//ä¸‰ã€é£
 		total = 0;
 		for (int i = 1; i <= 15; i++) {
 			if (tot[i] == 3) {
 				total++;
 			}
 		}
-		if (total == 1) {		//Èı´ø
+		if (total == 1) {		//ä¸‰å¸¦
 			total = 0;
 			for (int i = 1; i <= 15; i++) {
 				if (tot[i] != 0 && tot[i] != 3) {
@@ -581,7 +583,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 			} else {
 				return 1;
 			}
-		} else if (total == 2) {	//·É»ú
+		} else if (total == 2) {	//é£æœº
 			int zzz1 = 0, zzz2 = 0;
 			for (int i = 1; i <= 15; i++) {
 				if (tot[i] == 3) {
@@ -658,7 +660,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 		} else {
 			return 1;
 		}
-	} else if (total == 2) {		//¶Ô¡¢Á¬
+	} else if (total == 2) {		//å¯¹ã€è¿
 		int zzz = 0;
 		total = 0;
 		for (int i = 1; i <= 15; i++) {
@@ -693,7 +695,7 @@ int p1chupai() {					//Íæ¼Ò³öÅÆÏµÍ³
 		} else {
 			return 1;
 		}
-	} else if (total == 1) {		//µ¥¡¢Ë³
+	} else if (total == 1) {		//å•ã€é¡º
 		int zzz = 0;
 		total = 0;
 		for (int i = 1; i <= 15; i++) {
@@ -736,7 +738,7 @@ void p2chupai() {
 	for (int i = 1; i <= sum2; i++) {
 		tot[p2[i]]++;
 	}
-	if (paizu == 0) {			//×ÔÓÉ³öÅÆ
+	if (paizu == 0) {			//è‡ªç”±å‡ºç‰Œ
 		if (sum2 == 2 && tot[14] && tot[15]) {
 			printf("XD\n");
 			sum2 = 0;
@@ -1127,8 +1129,8 @@ void p2chupai() {
 			printf("%c ", yingshei_c[p2[i]]);
 		printf("\n");
 		return;
-	} else if (paizu == 1) {		//³öµ¥ÕÅ»òË³×Ó
-		if (fujia == 1) {		//µ¥ÕÅ
+	} else if (paizu == 1) {		//å‡ºå•å¼ æˆ–é¡ºå­
+		if (fujia == 1) {		//å•å¼ 
 			for (int i = jishu + 1; i <= 15; i++) {
 				if (tot[i] == 1) {
 					printf("%c\n", yingshei_c[i]);
@@ -1144,7 +1146,7 @@ void p2chupai() {
 				}
 			}
 			if ((dizhu == 1 || dizhu == 2) && sum1 >= 5 && huihe == 1) {
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			} else if (sum1 > 2 && (dizhu == 1 || dizhu == 2) && huihe == 1) {
 				for (int i = jishu + 1; i <= 15; i++) {
@@ -1233,10 +1235,10 @@ void p2chupai() {
 					}
 				}
 			} else {
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			}
-		} else {				//Ë³×Ó
+		} else {				//é¡ºå­
 			int total = 0, z = 0;
 			for (int i = jishu + 1; i < 13; i++) {
 				if (tot[i] && tot[i] != 4) {
@@ -1287,10 +1289,10 @@ void p2chupai() {
 				}
 			}
 		}
-		printf("²»³ö\n");
+		printf("ä¸å‡º\n");
 		return;
-	} else if (paizu == 2) {		//³ö¶Ô»òÁ¬¶Ô
-		if (fujia == 1) {		//¶Ô
+	} else if (paizu == 2) {		//å‡ºå¯¹æˆ–è¿å¯¹
+		if (fujia == 1) {		//å¯¹
 			if (sum1 <= 5 && (dizhu == 1 || dizhu == 2) && huihe == 1) {
 				for (int i = 15; i > jishu; i--) {
 					if (tot[i] >= 2) {
@@ -1322,7 +1324,7 @@ void p2chupai() {
 							return;
 						}
 					}
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			} else {
 				for (int i = jishu + 1; i <= 15; i++) {
@@ -1340,10 +1342,10 @@ void p2chupai() {
 						return;
 					}
 				}
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			}
-		} else {				//Á¬¶Ô
+		} else {				//è¿å¯¹
 			int total = 0, z = 0;
 			for (int i = jishu + 1; i < 13; i++) {
 				if (tot[i] >= 2 && tot[i] <= 3) {
@@ -1396,18 +1398,18 @@ void p2chupai() {
 						huihe = 2;
 						return;
 					}
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				} else {
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				}
 			}
 		}
-	} else if (paizu == 3) {					//Èı´ø
+	} else if (paizu == 3) {					//ä¸‰å¸¦
 		for (int i = jishu + 1; i <= 15; i++) {
 			if (tot[i] == 3) {
-				if (fujia == 1) {			//´øÒ»
+				if (fujia == 1) {			//å¸¦ä¸€
 					for (int j = 1; j <= 15; j++) {
 						if (tot[j] == 1) {
 							printf("%c%c%c%c\n", yingshei_c[i], yingshei_c[i], yingshei_c[i], yingshei_c[j]);
@@ -1431,7 +1433,7 @@ void p2chupai() {
 						}
 					}
 					break;
-				} else {					//´ø¶ş
+				} else {					//å¸¦äºŒ
 					for (int j = 1; j <= 15; j++) {
 						if (tot[j] == 2) {
 							printf("%c%c%c%c%c\n", yingshei_c[i], yingshei_c[i], yingshei_c[i], yingshei_c[j], yingshei_c[j]);
@@ -1478,13 +1480,13 @@ void p2chupai() {
 						return;
 					}
 				}
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			}
 		}
-		printf("²»³ö\n");
+		printf("ä¸å‡º\n");
 		return;
-	} else if (paizu == 4) {			//Õ¨
+	} else if (paizu == 4) {			//ç‚¸
 		if (sum1 < 9) {
 			for (int i = jishu + 1; i <= 15; i++) {
 				if (tot[i] == 4) {
@@ -1506,16 +1508,16 @@ void p2chupai() {
 				sum2 -= 2;
 				return;
 			}
-			printf("²»³ö\n");
+			printf("ä¸å‡º\n");
 			return;
 		} else {
-			printf("²»³ö\n");
+			printf("ä¸å‡º\n");
 			return;
 		}
-	} else if (paizu == 5) {			//Ë«Íõ
-		printf("²»³ö\n");
+	} else if (paizu == 5) {			//åŒç‹
+		printf("ä¸å‡º\n");
 		return;
-	} else {						//·É»ú
+	} else {						//é£æœº
 		for (int i = jishu + 1; i < 15; i++) {
 			if (tot[i] >= 3 && tot[i + 1] >= 3 && (tot[i] != 4 || tot[i + 1] != 4)) {
 				if (fujia == 1) {
@@ -1587,10 +1589,10 @@ void p2chupai() {
 							sum2 -= 2;
 							return;
 						}
-						printf("²»³ö\n");
+						printf("ä¸å‡º\n");
 						return;
 					}
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				} else if (fujia == 2) {
 					int kkk1 = 0, kkk2 = 0;
@@ -1659,10 +1661,10 @@ void p2chupai() {
 							huihe = 2;
 							return;
 						}
-						printf("²»³ö\n");
+						printf("ä¸å‡º\n");
 						return;
 					}
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				} else {
 					printf("%c%c%c%c%c%c\n", yingshei_c[i], yingshei_c[i], yingshei_c[i], yingshei_c[i + 1], yingshei_c[i + 1], yingshei_c[i + 1]);
@@ -1710,7 +1712,7 @@ void p2chupai() {
 			}
 		}
 	}
-	printf("²»³ö\n");
+	printf("ä¸å‡º\n");
 	return;
 }
 void p3chupai() {
@@ -1719,7 +1721,7 @@ void p3chupai() {
 	for (int i = 1; i <= sum3; i++) {
 		tot[p3[i]]++;
 	}
-	if (paizu == 0) {			//×ÔÓÉ³öÅÆ
+	if (paizu == 0) {			//è‡ªç”±å‡ºç‰Œ
 		if (sum3 == 2 && tot[14] && tot[15]) {
 			printf("XD\n");
 			sum3 = 0;
@@ -2110,8 +2112,8 @@ void p3chupai() {
 			printf("%c ", yingshei_c[p3[i]]);
 		printf("\n");
 		return;
-	} else if (paizu == 1) {		//³öµ¥ÕÅ»òË³×Ó
-		if (fujia == 1) {		//µ¥ÕÅ
+	} else if (paizu == 1) {		//å‡ºå•å¼ æˆ–é¡ºå­
+		if (fujia == 1) {		//å•å¼ 
 			for (int i = jishu + 1; i <= 15; i++) {
 				if (tot[i] == 1) {
 					printf("%c\n", yingshei_c[i]);
@@ -2127,7 +2129,7 @@ void p3chupai() {
 				}
 			}
 			if ((dizhu == 1 || dizhu == 3) && sum1 >= 5 && huihe == 1) {
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			} else if (sum1 > 2 && (dizhu == 1 || dizhu == 3) && huihe == 1) {
 				for (int i = jishu + 1; i <= 15; i++) {
@@ -2216,10 +2218,10 @@ void p3chupai() {
 					}
 				}
 			} else {
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			}
-		} else {				//Ë³×Ó
+		} else {				//é¡ºå­
 			int total = 0, z = 0;
 			for (int i = jishu + 1; i < 13; i++) {
 				if (tot[i] && tot[i] != 4) {
@@ -2270,10 +2272,10 @@ void p3chupai() {
 				}
 			}
 		}
-		printf("²»³ö\n");
+		printf("ä¸å‡º\n");
 		return;
-	} else if (paizu == 2) {		//³ö¶Ô»òÁ¬¶Ô
-		if (fujia == 1) {		//¶Ô
+	} else if (paizu == 2) {		//å‡ºå¯¹æˆ–è¿å¯¹
+		if (fujia == 1) {		//å¯¹
 			if (sum1 <= 5 && (dizhu == 1 || dizhu == 3) && huihe == 1) {
 				for (int i = 15; i > jishu; i--) {
 					if (tot[i] >= 2) {
@@ -2305,7 +2307,7 @@ void p3chupai() {
 							return;
 						}
 					}
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			} else {
 				for (int i = jishu + 1; i <= 15; i++) {
@@ -2323,10 +2325,10 @@ void p3chupai() {
 						return;
 					}
 				}
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			}
-		} else {				//Á¬¶Ô
+		} else {				//è¿å¯¹
 			int total = 0, z = 0;
 			for (int i = jishu + 1; i < 13; i++) {
 				if (tot[i] >= 2 && tot[i] <= 3) {
@@ -2379,18 +2381,18 @@ void p3chupai() {
 						huihe = 3;
 						return;
 					}
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				} else {
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				}
 			}
 		}
-	} else if (paizu == 3) {					//Èı´ø
+	} else if (paizu == 3) {					//ä¸‰å¸¦
 		for (int i = jishu + 1; i <= 15; i++) {
 			if (tot[i] == 3) {
-				if (fujia == 1) {			//´øÒ»
+				if (fujia == 1) {			//å¸¦ä¸€
 					for (int j = 1; j <= 15; j++) {
 						if (tot[j] == 1) {
 							printf("%c%c%c%c\n", yingshei_c[i], yingshei_c[i], yingshei_c[i], yingshei_c[j]);
@@ -2414,7 +2416,7 @@ void p3chupai() {
 						}
 					}
 					break;
-				} else {					//´ø¶ş
+				} else {					//å¸¦äºŒ
 					for (int j = 1; j <= 15; j++) {
 						if (tot[j] == 2) {
 							printf("%c%c%c%c%c\n", yingshei_c[i], yingshei_c[i], yingshei_c[i], yingshei_c[j], yingshei_c[j]);
@@ -2461,13 +2463,13 @@ void p3chupai() {
 						return;
 					}
 				}
-				printf("²»³ö\n");
+				printf("ä¸å‡º\n");
 				return;
 			}
 		}
-		printf("²»³ö\n");
+		printf("ä¸å‡º\n");
 		return;
-	} else if (paizu == 4) {			//Õ¨
+	} else if (paizu == 4) {			//ç‚¸
 		if (sum1 < 9) {
 			for (int i = jishu + 1; i <= 15; i++) {
 				if (tot[i] == 4) {
@@ -2489,16 +2491,16 @@ void p3chupai() {
 				sum3 -= 2;
 				return;
 			}
-			printf("²»³ö\n");
+			printf("ä¸å‡º\n");
 			return;
 		} else {
-			printf("²»³ö\n");
+			printf("ä¸å‡º\n");
 			return;
 		}
-	} else if (paizu == 5) {			//Ë«Íõ
-		printf("²»³ö\n");
+	} else if (paizu == 5) {			//åŒç‹
+		printf("ä¸å‡º\n");
 		return;
-	} else {						//·É»ú
+	} else {						//é£æœº
 		for (int i = jishu + 1; i < 15; i++) {
 			if (tot[i] >= 3 && tot[i + 1] >= 3 && (tot[i] != 4 || tot[i + 1] != 4)) {
 				if (fujia == 1) {
@@ -2570,10 +2572,10 @@ void p3chupai() {
 							huihe = 3;
 							return;
 						}
-						printf("²»³ö\n");
+						printf("ä¸å‡º\n");
 						return;
 					}
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				} else if (fujia == 2) {
 					int kkk1 = 0, kkk2 = 0;
@@ -2642,10 +2644,10 @@ void p3chupai() {
 							sum3 -= 2;
 							return;
 						}
-						printf("²»³ö\n");
+						printf("ä¸å‡º\n");
 						return;
 					}
-					printf("²»³ö\n");
+					printf("ä¸å‡º\n");
 					return;
 				} else {
 					printf("%c%c%c%c%c%c\n", yingshei_c[i], yingshei_c[i], yingshei_c[i], yingshei_c[i + 1], yingshei_c[i + 1], yingshei_c[i + 1]);
@@ -2693,24 +2695,24 @@ void p3chupai() {
 			}
 		}
 	}
-	printf("²»³ö\n");
+	printf("ä¸å‡º\n");
 	return;
 }
-void p1qipai(int k) {			//p1ÆúµÚkÕÅÅÆ
+void p1qipai(int k) {			//p1å¼ƒç¬¬kå¼ ç‰Œ
 	for (int i = k + 1; i <= sum1; i++) {
 		p1[i - 1] = p1[i];
 	}
 	sum1--;
 	return;
 }
-void p2qipai(int k) {			//p2ÆúµÚkÕÅÅÆ
+void p2qipai(int k) {			//p2å¼ƒç¬¬kå¼ ç‰Œ
 	for (int i = k + 1; i <= sum2; i++) {
 		p2[i - 1] = p2[i];
 	}
 	sum2--;
 	return;
 }
-void p3qipai(int k) {			//p3ÆúµÚkÕÅÅÆ
+void p3qipai(int k) {			//p3å¼ƒç¬¬kå¼ ç‰Œ
 	for (int i = k + 1; i <= sum3; i++) {
 		p3[i - 1] = p3[i];
 	}

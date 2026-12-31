@@ -1,3 +1,4 @@
+#include <windows.h>
 /*
  * SERVICES FOR Windows
  * Copyright (C) 2026-2027 Additive Studio
@@ -21,16 +22,17 @@
 #include<ctime>
 
 int main(){
+	SetConsoleOutputCP(65001);
 	srand(time(0));
 	
-	std::cout << "»¶Ó­À´µ½¼ôµ¶Ê¯Í·²¼ÓÎÏ·£¡"<< std::endl;
+	std::cout << "æ¬¢è¿Žæ¥åˆ°å‰ªåˆ€çŸ³å¤´å¸ƒæ¸¸æˆï¼"<< std::endl;
 	
 	int playerWins = 0;
 	int computerWins = 0;
 	
 	while (true){
 		int playerChoice;
-		std::cout << "ÇëÑ¡ÔñÄãµÄ³öÈ­£¨1-¼ôµ¶£¬2-Ê¯Í·£¬3-²¼£»ÊäÈëÆäËûÎÞÐ§Êý×Ö£ºÓÎÏ·½áÊø£©£º";
+		std::cout << "è¯·é€‰æ‹©ä½ çš„å‡ºæ‹³ï¼ˆ1-å‰ªåˆ€ï¼Œ2-çŸ³å¤´ï¼Œ3-å¸ƒï¼›è¾“å…¥å…¶ä»–æ— æ•ˆæ•°å­—ï¼šæ¸¸æˆç»“æŸï¼‰ï¼š";
 		std::cin >> playerChoice;
 		
 		if (playerChoice < 1 || playerChoice > 3){
@@ -39,35 +41,35 @@ int main(){
 		
 		int computerChoice = rand() % 3 + 1;
 		
-		std::cout << "ÄãÑ¡ÔñÁË£º";
+		std::cout << "ä½ é€‰æ‹©äº†ï¼š";
 		switch (playerChoice){
 			case 1:
-				std::cout << "¼ôµ¶" << std::endl;
+				std::cout << "å‰ªåˆ€" << std::endl;
 				break;
 			case 2:
-			    std::cout << "Ê¯Í·" << std::endl;
+			    std::cout << "çŸ³å¤´" << std::endl;
 			    break; 
 			case 3:
-			    std::cout << "²¼" <<std::endl;
+			    std::cout << "å¸ƒ" <<std::endl;
 				break; 
 		}
 		
 		if (playerChoice == computerChoice){
-			std::cout << "Æ½¾Ö£¡" << std::endl;
+			std::cout << "å¹³å±€ï¼" << std::endl;
 		} else if ((playerChoice == 1 && computerChoice == 3) || (playerChoice == 2 && computerChoice == 1) || (playerChoice == 2)){
-		    std::cout << "ÄãÓ®ÁË£¡" << std::endl;
+		    std::cout << "ä½ èµ¢äº†ï¼" << std::endl;
 		    playerWins++;
 	    } else {
-	    	std::cout<<"ÄãÊäÁË£¡" << std::endl;
+	    	std::cout<<"ä½ è¾“äº†ï¼" << std::endl;
 	    	computerWins++;
 		}
 		
-		std::cout << "µÃ·ÖÇé¿ö£º" << std::endl;
-		std::cout << "Íæ¼Ò£º" << playerWins << "µçÄÔ£º" << computerWins << std::endl;
+		std::cout << "å¾—åˆ†æƒ…å†µï¼š" << std::endl;
+		std::cout << "çŽ©å®¶ï¼š" << playerWins << "ç”µè„‘ï¼š" << computerWins << std::endl;
         std::cout << std::endl;
 	} 
 	
-	std::cout << "ÓÎÏ·½áÊø£¡" << std::endl;
+	std::cout << "æ¸¸æˆç»“æŸï¼" << std::endl;
 	
 	return 0;
 } 
