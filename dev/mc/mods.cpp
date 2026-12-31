@@ -1,6 +1,6 @@
 /*
  * SERVICES FOR Windows
- * Copyright (C) 2026 Additive Studio
+ * Copyright (C) 2026-2027 Additive Studio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -546,6 +546,8 @@ static void PageModDetail(const ModHit& hit,const McVersion& v,
 	vector<ModFileHit> files;
 	string ferr;
 	bool hasFiles=ProjectFiles(targetMc,targetLoader,hit.id,files,ferr);
+	int page=0;
+	const int perPage=8;
 
 	while(true)
 	{
@@ -562,17 +564,42 @@ static void PageModDetail(const ModHit& hit,const McVersion& v,
 		pane.left.push_back("");
 		pane.left.push_back(Z("安装到: ","Install to: ")+ShortPath(modsDir));
 
+		int pages=((int)files.size()+perPage-1)/perPage;
+		if(pages<1)
+		{
+			pages=1;
+		}
+		if(page>=pages)
+		{
+			page=pages-1;
+		}
+		if(page<0)
+		{
+			page=0;
+		}
+
 		if(hasFiles)
 		{
 			pane.right.push_back(Z("选择版本安装 (自动带上必需依赖):","Pick a version (required dependencies installed too):"));
-			for(size_t i=0;i<files.size();i++)
+			int begin=page*perPage;
+			int end=begin+perPage;
+			if(end>(int)files.size())
 			{
-				string line=to_string(i+1)+". "+Utf8Cut(files[i].versionName,24);
+				end=(int)files.size();
+			}
+			for(int i=begin;i<end;i++)
+			{
+				string line=to_string(i-begin+1)+". "+Utf8Cut(files[i].versionName,24);
 				if(files[i].size>0)
 				{
 					line+="  "+HumanCount((double)(files[i].size/1024))+"KB";
 				}
 				pane.right.push_back(line);
+			}
+			if(pages>1)
+			{
+				pane.right.push_back(Z("第 ","Page ")+to_string(page+1)+" / "+to_string(pages)+
+				                       Z(" 页    N:下一页    P:上一页","    N: next    P: previous"));
 			}
 		}
 		else
@@ -588,15 +615,35 @@ static void PageModDetail(const ModHit& hit,const McVersion& v,
 		if(hasFiles)
 		{
 			keys+=" 1 2 3 4 5 6 7 8";
+			if(pages>1)
+			{
+				keys+=" N P";
+			}
 		}
 		string c=PressTest(keys);
 		if(c=="0"||c=="Esc")
 		{
 			return;
 		}
+		if(c=="N"||c=="n")
+		{
+			if(page+1<pages)
+			{
+				page++;
+			}
+			continue;
+		}
+		if(c=="P"||c=="p")
+		{
+			if(page>0)
+			{
+				page--;
+			}
+			continue;
+		}
 		if(c.size()==1&&c[0]>='1'&&c[0]<='8')
 		{
-			int idx=c[0]-'1';
+			int idx=page*perPage+(c[0]-'1');
 			if(idx<0||idx>=(int)files.size())
 			{
 				continue;

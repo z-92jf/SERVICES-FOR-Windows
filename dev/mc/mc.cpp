@@ -1,6 +1,6 @@
 /*
  * SERVICES FOR Windows
- * Copyright (C) 2026 Additive Studio
+ * Copyright (C) 2026-2027 Additive Studio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -336,10 +336,48 @@ static void CfgStore(const McVersion* vp,const char* key,const string& value)
 	}
 }
 
+//按物理内存推荐默认最大内存: 取一半, 按 256 MB 向下取整, 限制在 512 ~ 16384 MB
+static int McRecommendMemoryMb()
+{
+	MEMORYSTATUSEX ms;
+	memset(&ms,0,sizeof(ms));
+	ms.dwLength=sizeof(ms);
+	if(!GlobalMemoryStatusEx(&ms))
+	{
+		return 2048;
+	}
+	unsigned long long totalMb=ms.ullTotalPhys/(1024ULL*1024ULL);
+	int mb=(int)(totalMb/2);
+	mb=(mb/256)*256;
+	if(mb<512)
+	{
+		mb=512;
+	}
+	if(mb>16384)
+	{
+		mb=16384;
+	}
+	return mb;
+}
+
+//没手动设置过最大内存(版本设置和全局设置都没填)时返回 true
+static bool CfgMemoryIsAuto(const McVersion* vp)
+{
+	return CfgFor(vp,"memory_mb","").empty();
+}
+
 static int CfgMemoryMbFor(const McVersion* vp)
 {
-	string s=CfgFor(vp,"memory_mb","2048");
-	int mb=atoi(s.c_str());
+	string s=CfgFor(vp,"memory_mb","");
+	int mb;
+	if(s.empty())
+	{
+		mb=McRecommendMemoryMb();
+	}
+	else
+	{
+		mb=atoi(s.c_str());
+	}
 	if(mb<512)
 	{
 		mb=512;
@@ -1635,7 +1673,12 @@ static void PageConfig(const McVersion* vp)
 		{
 			pane.left.push_back(to_string(no++)+Z(".离线用户名: ",". Offline username: ")+CfgUserName());
 		}
-		pane.left.push_back(to_string(no++)+Z(".最大内存: ",". Max memory: ")+to_string(CfgMemoryMbFor(vp))+" MB"+SrcTag(vp,"memory_mb"));
+		string memStr=to_string(CfgMemoryMbFor(vp))+" MB"+SrcTag(vp,"memory_mb");
+		if(vp==NULL&&CfgMemoryIsAuto(NULL))
+		{
+			memStr+=Z(" (自动推荐)"," (auto)");
+		}
+		pane.left.push_back(to_string(no++)+Z(".最大内存: ",". Max memory: ")+memStr);
 
 		string jvm=CfgFor(vp,"jvm_args","");
 		pane.left.push_back(to_string(no++)+Z(".JVM 参数: ",". JVM args: ")+(jvm.empty()?string(Z("(无)","(none)")):jvm)+SrcTag(vp,"jvm_args"));
@@ -1805,7 +1848,13 @@ static void PageConfig(const McVersion* vp)
 		if(k=="memory_mb")
 		{
 			clearScreen();
-			cout<<Z("当前最大内存: ","Current max memory: ")<<CfgMemoryMbFor(vp)<<" MB"<<'\n';
+			cout<<Z("当前最大内存: ","Current max memory: ")<<CfgMemoryMbFor(vp)<<" MB";
+			if(CfgMemoryIsAuto(vp))
+			{
+				cout<<Z(" (自动推荐)"," (auto)");
+			}
+			cout<<'\n';
+			cout<<Z("按本机物理内存推荐: ","Recommended for this PC: ")<<McRecommendMemoryMb()<<" MB"<<'\n';
 			cout<<Z("请输入新的数值(MB, 512~32768, 直接回车保持不变): ","Enter the new value (MB, 512-32768, Enter to keep): ")<<'\n';
 			int mb=ReadInt();
 			if(mb>=512&&mb<=32768)
@@ -1898,6 +1947,202 @@ static bool HasUsableJar(const McVersion& v)
 	return FileExists(pj);
 }
 
+//=================== 启动日志摘要 ===================
+//只读文件末尾 maxBytes 字节: latest.log 可能有几 MB, 不必整份读进来
+static bool ReadFileTail(const string& path,size_t maxBytes,string& out)
+{
+	out="";
+	HANDLE h=CreateFileW(W(path).c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
+	                     NULL,OPEN_EXISTING,0,NULL);
+	if(h==INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+	LARGE_INTEGER sz;
+	if(!GetFileSizeEx(h,&sz))
+	{
+		CloseHandle(h);
+		return false;
+	}
+	unsigned long long total=(unsigned long long)sz.QuadPart;
+	unsigned long long start=(total>maxBytes)?(total-maxBytes):0;
+	LARGE_INTEGER pos;
+	pos.QuadPart=(LONGLONG)start;
+	if(!SetFilePointerEx(h,pos,NULL,FILE_BEGIN))
+	{
+		CloseHandle(h);
+		return false;
+	}
+	out.resize((size_t)(total-start));
+	DWORD got=0;
+	if(!out.empty()&&!ReadFile(h,&out[0],(DWORD)out.size(),&got,NULL))
+	{
+		CloseHandle(h);
+		return false;
+	}
+	out.resize(got);
+	CloseHandle(h);
+	if(start>0)
+	{
+		//可能从一行中间切开: 丢掉第一段碎片, 保证从完整行开始
+		size_t nl=out.find('\n');
+		if(nl!=string::npos)
+		{
+			out=out.substr(nl+1);
+		}
+		else
+		{
+			out="";
+		}
+	}
+	//去掉 UTF-8 BOM(不常见, 防一下)
+	if(out.size()>=3&&(unsigned char)out[0]==0xEF&&(unsigned char)out[1]==0xBB&&(unsigned char)out[2]==0xBF)
+	{
+		out=out.substr(3);
+	}
+	return true;
+}
+
+//日志里像错误/异常的行
+static bool IsLogErrorLine(const string& line)
+{
+	string low;
+	low.reserve(line.size());
+	for(size_t i=0;i<line.size();i++)
+	{
+		char ch=line[i];
+		if(ch>='A'&&ch<='Z')
+		{
+			ch=(char)(ch-'A'+'a');
+		}
+		low+=ch;
+	}
+	static const char* keywords[]={"error","exception","fatal","caused by","crash","failed"};
+	int count=(int)(sizeof(keywords)/sizeof(keywords[0]));
+	for(int i=0;i<count;i++)
+	{
+		if(low.find(keywords[i])!=string::npos)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+//按字符数截断(UTF-8 安全), 免得一条超长堆栈把屏幕撑爆
+static string CutLogLine(const string& s,size_t maxChars)
+{
+	size_t chars=0;
+	size_t i=0;
+	while(i<s.size()&&chars<maxChars)
+	{
+		unsigned char c=(unsigned char)s[i];
+		size_t len=1;
+		if(c>=0xF0)
+		{
+			len=4;
+		}
+		else if(c>=0xE0)
+		{
+			len=3;
+		}
+		else if(c>=0xC0)
+		{
+			len=2;
+		}
+		if(i+len>s.size())
+		{
+			break;
+		}
+		i+=len;
+		chars++;
+	}
+	string r=s.substr(0,i);
+	if(i<s.size())
+	{
+		r+="...";
+	}
+	return r;
+}
+
+//在屏幕上打印某个版本的 logs\latest.log 摘要
+static void ShowLaunchLogSummary(const McVersion& v)
+{
+	string logPath=McGameDirFor(v)+"\\logs\\latest.log";
+	cout<<'\n'<<Z("===== 启动日志摘要 =====","===== Launch log summary =====")<<'\n';
+	cout<<Z("日志文件: ","Log file: ")<<logPath<<'\n';
+
+	string tail;
+	if(!ReadFileTail(logPath,32768,tail))
+	{
+		cout<<Z("找不到或打不开日志文件。请先启动一次游戏, 日志会生成在游戏目录的 logs\\latest.log。",
+		        "The log file is missing or unreadable. Launch the game once first; the log is written to logs\\latest.log in the game folder.")<<'\n';
+		return;
+	}
+
+	//按行拆开(兼容 \r\n)
+	vector<string> lines;
+	size_t start=0;
+	while(start<tail.size())
+	{
+		size_t nl=tail.find('\n',start);
+		string line;
+		if(nl==string::npos)
+		{
+			line=tail.substr(start);
+			start=tail.size();
+		}
+		else
+		{
+			line=tail.substr(start,nl-start);
+			start=nl+1;
+		}
+		if(!line.empty()&&line[line.size()-1]=='\r')
+		{
+			line.erase(line.size()-1);
+		}
+		if(!line.empty())
+		{
+			lines.push_back(line);
+		}
+	}
+	if(lines.empty())
+	{
+		cout<<Z("日志里没有内容。","The log is empty.")<<'\n';
+		return;
+	}
+
+	//优先显示像错误/异常的行; 一条都找不到就显示最后几行
+	vector<string> picked;
+	for(size_t i=0;i<lines.size();i++)
+	{
+		if(IsLogErrorLine(lines[i]))
+		{
+			picked.push_back(lines[i]);
+		}
+	}
+	bool fromErrors=!picked.empty();
+	if(!fromErrors)
+	{
+		picked=lines;
+	}
+	size_t count=picked.size()>8?8:picked.size();
+	size_t begin=picked.size()-count;
+	if(fromErrors)
+	{
+		cout<<Z("发现可能相关的错误行, 显示最后 ","Likely error lines found; showing the last ")<<count<<Z(" 条:"," lines:")<<'\n';
+	}
+	else
+	{
+		cout<<Z("没有发现明显的错误关键字, 显示日志最后 ","No obvious error keywords; showing the last ")<<count<<Z(" 行:"," lines:")<<'\n';
+	}
+	for(size_t i=begin;i<picked.size();i++)
+	{
+		cout<<"  "<<CutLogLine(picked[i],160)<<'\n';
+	}
+	cout<<Z("完整日志见上面的路径。","Full log is at the path above.")<<'\n';
+}
+
 //单个版本的详情 + 启动
 static void PageDetail(const McVersion& v)
 {
@@ -1919,7 +2164,8 @@ static void PageDetail(const McVersion& v)
 		pane.left.push_back(string(Z("Java: ","Java: "))+
 		                   (java.empty()?string(Z("没找到","not found")):ShortRoot(java)));
 		pane.left.push_back(Z("账号: ","Account: ")+McAccountDisplay());
-		pane.left.push_back(Z("内存: ","Memory: ")+to_string(CfgMemoryMbFor(&v))+" MB");
+		pane.left.push_back(Z("内存: ","Memory: ")+to_string(CfgMemoryMbFor(&v))+" MB"+
+		                   (CfgMemoryIsAuto(&v)?string(Z(" (自动推荐)"," (auto)")):string("")));
 
 		string ws=CfgWindowFor(&v);
 		pane.left.push_back(Z("窗口: ","Window: ")+(ws.empty()?string(Z("默认","default")):ws));
@@ -1928,11 +2174,12 @@ static void PageDetail(const McVersion& v)
 		pane.right.push_back(Z("1.启动游戏","1. Launch"));
 		pane.right.push_back(Z("2.版本设置","2. Version settings"));
 		pane.right.push_back(Z("3.管理模组","3. Mods"));
+		pane.right.push_back(Z("4.查看日志摘要","4. Log summary"));
 		pane.right.push_back("");
 		pane.right.push_back(Z("0.返回","0. Back"));
 		pane.Draw(Z("SFWL启动器（MC）","SFWL Launcher (MC)"));
 
-		string c=PressTest("0 1 2 3");
+		string c=PressTest("0 1 2 3 4");
 		if(c=="0"||c=="Esc")
 		{
 			return;
@@ -1946,6 +2193,14 @@ static void PageDetail(const McVersion& v)
 		{
 			//进入模组管理前把版本列表缓存好(它读 McCachedVersions)
 			mods_main();
+			continue;
+		}
+		if(c=="4")
+		{
+			clearScreen();
+			ShowLaunchLogSummary(v);
+			cout<<'\n'<<Z("键入任意键返回","Press any key to return")<<'\n';
+			PressTest("ALL");
 			continue;
 		}
 		if(c=="1")
@@ -1965,6 +2220,7 @@ static void PageDetail(const McVersion& v)
 			else
 			{
 				cout<<Z("启动失败: ","Launch failed: ")<<err<<'\n';
+				ShowLaunchLogSummary(v);
 				cout<<Z("键入任意键返回","Press any key to return")<<'\n';
 				PressTest("ALL");
 			}

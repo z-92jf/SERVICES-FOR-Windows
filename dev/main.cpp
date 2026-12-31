@@ -1,6 +1,6 @@
 /*
  * SERVICES FOR Windows
- * Copyright (C) 2026 Additive Studio
+ * Copyright (C) 2026-2027 Additive Studio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +29,9 @@
      clock.h           - 时间工具
      md5.h             - MD5 校验工具
      sha.h             - SHA-256 / SHA-512 校验工具
+     randgen.h         - 随机生成器
+     batchrename.h     - 批量重命名
+     texttools.h       - 文本处理套件
      textcodec.h       - 文本编码 / 换行符转换
      unitconv.h        - 单位换算
      system-info.h     - 系统信息
@@ -44,6 +47,9 @@
 #include "clock.h"
 #include "md5.h"
 #include "sha.h"
+#include "randgen.h"
+#include "batchrename.h"
+#include "texttools.h"
 #include "textcodec.h"
 #include "unitconv.h"
 #include "system-info.h"
@@ -227,6 +233,9 @@ static string EntryPointTitle(const string& key)
 	if(key=="clock")       return Z("时间工具","Time tool");
 	if(key=="md5")         return Z("MD5 校验工具","MD5 checksum tool");
 	if(key=="sha")         return Z("SHA 校验工具","SHA checksum tool");
+	if(key=="randgen")     return Z("随机生成器","Random generator");
+	if(key=="batchrename") return Z("批量重命名","Batch rename");
+	if(key=="texttools")   return Z("文本处理套件","Text toolkit");
 	if(key=="textcodec")   return Z("文本编码 / 换行符转换","Text encoding / newline converter");
 	if(key=="unitconv")    return Z("单位换算","Unit converter");
 	if(key=="system-info") return Z("系统信息查询","System info");
@@ -300,7 +309,7 @@ void ShowVersionInfo()
 	Sleep(100);
 	cout<<Z("开发人员: 加法工作室","Developer: Additive Studio")<<'\n';
 	Sleep(100);
-	cout<<Z("版权声明: Copyright (C) 2026 加法工作室","Copyright (C) 2026 Additive Studio")<<'\n';
+	cout<<Z("版权声明: Copyright (C) 2026-2027 加法工作室","Copyright (C) 2026-2027 Additive Studio")<<'\n';
 	Sleep(100);
 	cout<<Z("开源许可: GNU GPLv3 (全文见 LICENSE 文件)","License: GNU GPLv3 (see LICENSE)")<<'\n';
 	Sleep(100);
@@ -1536,7 +1545,7 @@ if(3==4)//small_games
 	
 	if(3==4)
 	{
-		//Win工具箱分两页: 选项超过 10 个以后, 一屏塞不下也没法一眼扫完
+		//Win工具箱分三页: 选项超过 10 个以后, 一屏塞不下也没法一眼扫完
 		static int svcPage=0;   //0/1/2 = 第1/2/3页; 从工具返回时停在原页
 		SERVICES:
 		{
@@ -1554,10 +1563,10 @@ if(3==4)//small_games
 				pg.Add(Z("0.离开","0. Leave"));
 				pg.Blank();
 				pg.Add(Z("1.Windows多功能管理器 V2.0(部分功能受Windows版本限制)","1. Windows Multi-tool Manager V2.0 (some features depend on the Windows version)"));
-				pg.Add(Z("2.Base64 编解码工具","3. Base64 encoder/decoder"));
-				pg.Add(Z("3.时间工具","4. Time tool"));
-				pg.Add(Z("4.MD5 校验工具","5. MD5 checksum tool"));
-				pg.Add(Z("5.SHA-256 / SHA-512 校验","1. SHA-256 / SHA-512 checksum"));
+				pg.Add(Z("2.Base64 编解码工具","2. Base64 encoder/decoder"));
+				pg.Add(Z("3.时间工具","3. Time tool"));
+				pg.Add(Z("4.MD5 校验工具","4. MD5 checksum tool"));
+				pg.Add(Z("5.SHA-256 / SHA-512 校验","5. SHA-256 / SHA-512 checksum"));
 			}
 			else if(svcPage==1)
 			{
@@ -1569,7 +1578,10 @@ if(3==4)//small_games
 			}
 			else
 			{
-				pg.Add(Z("1.进制转换工具","2. Base converter"));
+				pg.Add(Z("1.进制转换工具","1. Base converter"));
+				pg.Add(Z("2.随机生成器","2. Random generator"));
+				pg.Add(Z("3.批量重命名","3. Batch rename"));
+				pg.Add(Z("4.文本处理套件","4. Text toolkit"));
 			}
 
 			pg.Blank();
@@ -1589,6 +1601,14 @@ if(3==4)//small_games
 			if(svcPage>0) svcPage--;
 			goto SERVICES;
 		}
+		if(svcPage==0)
+		{
+			//第一页: 1 管理器, 2 Base64, 3 时间, 4 MD5, 5 SHA
+			if(tmppp=="2") tmppp="3";
+			else if(tmppp=="3") tmppp="4";
+			else if(tmppp=="4") tmppp="5";
+			else if(tmppp=="5") tmppp="B";
+		}
 		if(svcPage==1)
 		{
 			//第二页的编号也是 1~5, 映射回原来的语义键
@@ -1600,8 +1620,11 @@ if(3==4)//small_games
 		}
 		if(svcPage==2)
 		{
-			//第三页目前只有一项, 映射到语义键 B
-			if(tmppp=="1") tmppp="B";
+			//第三页: 1 进制转换, 2 随机生成器, 3 批量重命名, 4 文本处理套件
+			if(tmppp=="1") tmppp="2";
+			else if(tmppp=="2") tmppp="C";
+			else if(tmppp=="3") tmppp="D";
+			else if(tmppp=="4") tmppp="E";
 		}
 		if(tmppp=="0")
 		{
@@ -1693,6 +1716,30 @@ if(3==4)//small_games
 		{
 			SetEntryPoint("sha");
 			sha_main();
+			ClearEntryPoint();
+			clearScreen();
+			goto SERVICES;
+		}
+		else if(tmppp=="C"||tmppp=="c")
+		{
+			SetEntryPoint("randgen");
+			randgen_main();
+			ClearEntryPoint();
+			clearScreen();
+			goto SERVICES;
+		}
+		else if(tmppp=="D"||tmppp=="d")
+		{
+			SetEntryPoint("batchrename");
+			batchrename_main();
+			ClearEntryPoint();
+			clearScreen();
+			goto SERVICES;
+		}
+		else if(tmppp=="E"||tmppp=="e")
+		{
+			SetEntryPoint("texttools");
+			texttools_main();
 			ClearEntryPoint();
 			clearScreen();
 			goto SERVICES;

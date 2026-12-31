@@ -1,6 +1,6 @@
 /*
  * SERVICES FOR Windows
- * Copyright (C) 2026 Additive Studio
+ * Copyright (C) 2026-2027 Additive Studio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,6 +23,7 @@
  */
 
 #include "setting.h"
+#include "settingio.h"
 
 //语言选择
 //注意: 这里的选项固定用"中文 / English"双语显示, 不跟随 g_lang,
@@ -611,11 +612,12 @@ void setting()
 		pg.Add(Z("1.基本信息","1. Basic info"));
 		pg.Add(Z("2.通用","2. General"));
 		pg.Add(Z("3.账号与安全性","3. Account & security"));
+		pg.Add(Z("4.导出 / 导入设置","4. Export / import settings"));
 		pg.Blank();
 		pg.Add(Z("0.返回","0. Back"));
 		pg.Draw(Z("设置中心","Settings"));
 
-		string choice=PressTest("0 1 2 3");
+		string choice=PressTest("0 1 2 3 4");
 		if(choice=="1")
 		{
 			setBasicInfo();
@@ -629,6 +631,11 @@ void setting()
 		if(choice=="3")
 		{
 			setAccountSecurity();
+			continue;
+		}
+		if(choice=="4")
+		{
+			settingio_main();
 			continue;
 		}
 		if(choice=="0")

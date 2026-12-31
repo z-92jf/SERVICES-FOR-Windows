@@ -1,6 +1,6 @@
 /*
  * SERVICES FOR Windows
- * Copyright (C) 2026 Additive Studio
+ * Copyright (C) 2026-2027 Additive Studio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,6 +30,9 @@
 #include "clock.h"
 #include "md5.h"
 #include "sha.h"
+#include "randgen.h"
+#include "batchrename.h"
+#include "texttools.h"
 #include "textcodec.h"
 #include "unitconv.h"
 #include "regtest.h"
@@ -296,7 +299,7 @@ static void ShowBanner()
 		cout.flush();
 	};
 
-	putLine(rowCount+1,"Copyright (C) 2026 加法工作室 | GNU GPLv3");
+	putLine(rowCount+1,"Copyright (C) 2026-2027 加法工作室 | GNU GPLv3");
 	putLine(rowCount+3,Z("正在启动......","Starting......"));
 }
 
@@ -643,6 +646,9 @@ static const StartTargetDef START_TARGETS[]={
 	{"clock",       clock_main},
 	{"md5",         md5_main},
 	{"sha",         sha_main},
+	{"randgen",     randgen_main},
+	{"batchrename", batchrename_main},
+	{"texttools",   texttools_main},
 	{"textcodec",   textcodec_main},
 	{"unitconv",    unitconv_main},
 	{"regtest",     regtest_main},
