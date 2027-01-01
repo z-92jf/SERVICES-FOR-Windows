@@ -12,7 +12,7 @@ rem ===================================================================
 cd /d "%~dp0"
 
 echo [1/3] Compiling all cpp in dev ...
-"D://MinGW//bin//g++.exe" -std=c++17 -Wall -O2 -static -s *.cpp mc\mc.cpp mc\mcdl.cpp mc\mods.cpp mc\auth.cpp -o main.exe -finput-charset=UTF-8 -fexec-charset=UTF-8 -lwininet -ladvapi32 -lwinmm -liphlpapi -lws2_32 -lpsapi -lgdi32 -lz -lshell32
+"D://MinGW//bin//g++.exe" -std=c++17 -Wall -O2 -static -s *.cpp mc\mc.cpp mc\mcdl.cpp mc\mods.cpp mc\auth.cpp mc\savebackup.cpp -o main.exe -finput-charset=UTF-8 -fexec-charset=UTF-8 -lwininet -ladvapi32 -lwinmm -liphlpapi -lws2_32 -lpsapi -lgdi32 -lz -lshell32
 if errorlevel 1 (
     echo.
     echo Compile FAILED. See errors above.

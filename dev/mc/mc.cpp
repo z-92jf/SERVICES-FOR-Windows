@@ -38,6 +38,7 @@
 #include "mcbase.h"   //工具函数 + JSON 解析(和 mcdl 共用)
 #include "mods.h"     //模组下载 / 管理
 #include "auth.h"     //账号(离线)
+#include "savebackup.h"  //存档备份 / 恢复
 
 //=================== 缓存: out\mc\find ===================
 //paths.txt   一行一个自定义根目录(UTF-8)
@@ -2336,8 +2337,449 @@ static void ShowLaunchLogSummary(const McVersion& v)
 	ShowCrashReportSummary(v);
 }
 
-//单个版本的详情 + 启动
-static void PageDetail(const McVersion& v)
+//=================== 版本目录管理 ===================
+//用资源管理器打开目录; 不存在就提示一句
+static void OpenFolderFor(const string& dir)
+{
+	if(!DirExists(dir))
+	{
+		clearScreen();
+		cout<<Z("目录不存在: ","Folder does not exist: ")<<dir<<'\n';
+		cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+		PressTest("ALL");
+		return;
+	}
+	ShellExecuteW(NULL,L"open",W(dir).c_str(),NULL,NULL,SW_SHOWNORMAL);
+}
+
+//递归删除目录; 符号链接/junction 只删链接本身不跟进去, 只读文件先去掉只读属性
+static bool DeleteDirTree(const wstring& dir)
+{
+	wstring base=dir;
+	if(!base.empty()&&base[base.size()-1]!=L'\\')
+	{
+		base+=L'\\';
+	}
+	WIN32_FIND_DATAW fd;
+	HANDLE h=FindFirstFileW((base+L"*").c_str(),&fd);
+	if(h!=INVALID_HANDLE_VALUE)
+	{
+		do
+		{
+			if(wcscmp(fd.cFileName,L".")==0||wcscmp(fd.cFileName,L"..")==0)
+			{
+				continue;
+			}
+			wstring full=base+fd.cFileName;
+			if(fd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)
+			{
+				if(fd.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)
+				{
+					RemoveDirectoryW(full.c_str());
+				}
+				else
+				{
+					DeleteDirTree(full);
+				}
+			}
+			else
+			{
+				SetFileAttributesW(full.c_str(),FILE_ATTRIBUTE_NORMAL);
+				DeleteFileW(full.c_str());
+			}
+		}while(FindNextFileW(h,&fd));
+		FindClose(h);
+	}
+	return RemoveDirectoryW(dir.c_str())!=FALSE;
+}
+
+//把一个版本从缓存列表(versions.txt)里去掉, 免得删完列表里还挂着
+static void RemoveVersionFromCache(const McVersion& v)
+{
+	vector<McVersion> all;
+	LoadVersions(all);
+	vector<McVersion> keep;
+	for(size_t i=0;i<all.size();i++)
+	{
+		if(all[i].name==v.name&&all[i].root==v.root)
+		{
+			continue;
+		}
+		keep.push_back(all[i]);
+	}
+	SaveVersions(keep);
+}
+
+//=================== 资源包 / 光影包管理 ===================
+struct PackItem
+{
+	string name;      //磁盘上的名字(禁用时带 .disabled 后缀)
+	bool disabled;
+};
+
+//列出目录里的资源包/光影包(文件或文件夹都算), 按名字排序
+static void ListPacks(const string& dir,vector<PackItem>& out)
+{
+	out.clear();
+	wstring pattern=W(dir)+L"\\*";
+	WIN32_FIND_DATAW fd;
+	HANDLE h=FindFirstFileW(pattern.c_str(),&fd);
+	if(h==INVALID_HANDLE_VALUE)
+	{
+		return;
+	}
+	do
+	{
+		if(wcscmp(fd.cFileName,L".")==0||wcscmp(fd.cFileName,L"..")==0)
+		{
+			continue;
+		}
+		PackItem it;
+		it.name=U(fd.cFileName);
+		size_t len=it.name.size();
+		it.disabled=(len>9&&it.name.compare(len-9,9,".disabled")==0);
+		out.push_back(it);
+	}while(FindNextFileW(h,&fd));
+	FindClose(h);
+	sort(out.begin(),out.end(),[](const PackItem& a,const PackItem& b){return a.name<b.name;});
+}
+
+static int CountPacks(const string& dir)
+{
+	vector<PackItem> packs;
+	ListPacks(dir,packs);
+	return (int)packs.size();
+}
+
+//递归复制目录(导入文件夹形式的包用)
+static bool CopyDirTree(const wstring& src,const wstring& dst)
+{
+	CreateDirectoryW(dst.c_str(),NULL);
+	wstring pattern=src;
+	if(!pattern.empty()&&pattern[pattern.size()-1]!=L'\\')
+	{
+		pattern+=L'\\';
+	}
+	WIN32_FIND_DATAW fd;
+	HANDLE h=FindFirstFileW((pattern+L"*").c_str(),&fd);
+	if(h==INVALID_HANDLE_VALUE)
+	{
+		return true;   //空目录也算成功
+	}
+	bool ok=true;
+	do
+	{
+		if(wcscmp(fd.cFileName,L".")==0||wcscmp(fd.cFileName,L"..")==0)
+		{
+			continue;
+		}
+		wstring s=pattern+fd.cFileName;
+		wstring d=dst;
+		if(!d.empty()&&d[d.size()-1]!=L'\\')
+		{
+			d+=L'\\';
+		}
+		d+=fd.cFileName;
+		if(fd.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)
+		{
+			if(fd.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)
+			{
+				continue;
+			}
+			if(!CopyDirTree(s,d))
+			{
+				ok=false;
+			}
+		}
+		else
+		{
+			if(!CopyFileW(s.c_str(),d.c_str(),TRUE))
+			{
+				ok=false;
+			}
+		}
+	}while(FindNextFileW(h,&fd));
+	FindClose(h);
+	return ok;
+}
+
+//资源包(shaders=false -> resourcepacks) / 光影包(shaders=true -> shaderpacks) 列表页
+static void PagePackList(const McVersion& v,bool shaders)
+{
+	string dir=McGameDirFor(v)+(shaders?"\\shaderpacks":"\\resourcepacks");
+	string title=shaders?string(Z("光影包","Shader packs")):string(Z("资源包","Resource packs"));
+	int page=0;
+	const int perPage=8;
+	while(true)
+	{
+		vector<PackItem> packs;
+		ListPacks(dir,packs);
+		int total=(int)packs.size();
+		int pages=(total+perPage-1)/perPage;
+		if(pages<1)
+		{
+			pages=1;
+		}
+		if(page>=pages)
+		{
+			page=pages-1;
+		}
+		if(page<0)
+		{
+			page=0;
+		}
+		int begin=page*perPage;
+		int end=begin+perPage;
+		if(end>total)
+		{
+			end=total;
+		}
+
+		TwoPane pane;
+		pane.leftRatio=58;
+		for(int i=begin;i<end;i++)
+		{
+			char num[16];
+			sprintf(num,"%d. ",i-begin+1);
+			string shown=packs[i].name;
+			if(packs[i].disabled)
+			{
+				shown=shown.substr(0,shown.size()-9);
+			}
+			string line=string(num)+CutLogLine(shown,40);
+			line+=packs[i].disabled?Z("  [已禁用]","  [disabled]"):Z("  [启用]","  [enabled]");
+			pane.left.push_back(line);
+		}
+		if(total==0)
+		{
+			pane.left.push_back(shaders?string(Z("(还没有光影包)","(no shader packs yet)")):string(Z("(还没有资源包)","(no resource packs yet)")));
+		}
+		pane.right.push_back(Z("目标版本: ","Target: ")+v.name);
+		pane.right.push_back((shaders?string(Z("shaderpacks 目录: ","shaderpacks folder: ")):string(Z("resourcepacks 目录: ","resourcepacks folder: ")))+ShortRoot(dir));
+		pane.right.push_back(Z("共 ","Total ")+to_string(total)+Z(" 个"," items"));
+		if(pages>1)
+		{
+			pane.right.push_back(Z("第 ","Page ")+to_string(page+1)+" / "+to_string(pages)+"  N/P");
+		}
+		pane.right.push_back("");
+		pane.right.push_back(Z("输入编号管理  I.导入  0.返回","Number to manage  I.Import  0.Back"));
+		pane.Draw(title);
+
+		string keys="0 1 2 3 4 5 6 7 8 I";
+		if(pages>1)
+		{
+			keys+=" N P";
+		}
+		string c=PressTest(keys);
+		if(c=="0"||c=="Esc")
+		{
+			return;
+		}
+		if(c=="N"||c=="n")
+		{
+			if(page+1<pages)
+			{
+				page++;
+			}
+			continue;
+		}
+		if(c=="P"||c=="p")
+		{
+			if(page>0)
+			{
+				page--;
+			}
+			continue;
+		}
+		if(c=="I"||c=="i")
+		{
+			clearScreen();
+			cout<<title<<Z(" - 导入"," - Import")<<'\n';
+			cout<<(shaders?string(Z("把光影包(.zip 或文件夹)复制到 shaderpacks 目录。","Copy a shader pack (.zip or folder) into the shaderpacks folder."))
+			              :string(Z("把资源包(.zip 或文件夹)复制到 resourcepacks 目录。","Copy a resource pack (.zip or folder) into the resourcepacks folder.")))<<'\n';
+			cout<<Z("输入源路径(可把文件/文件夹拖进窗口; 直接回车返回): ","Enter source path (drag the file/folder here; Enter to go back): ");
+			string raw=PressTest("Free");
+			string src=Trim(raw);
+			if(src.size()>=2&&src[0]=='"'&&src[src.size()-1]=='"')
+			{
+				src=Trim(src.substr(1,src.size()-2));
+			}
+			if(src.empty())
+			{
+				continue;
+			}
+			wstring wsrc=W(src);
+			DWORD attr=GetFileAttributesW(wsrc.c_str());
+			if(attr==INVALID_FILE_ATTRIBUTES)
+			{
+				clearScreen();
+				cout<<Z("找不到这个文件或文件夹: ","Not found: ")<<src<<'\n';
+				cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+				PressTest("ALL");
+				continue;
+			}
+			string base=src;
+			size_t cut=base.find_last_of("\\/");
+			if(cut!=string::npos)
+			{
+				base=base.substr(cut+1);
+			}
+			if(base.empty())
+			{
+				continue;
+			}
+			if(!DirExists(dir))
+			{
+				EnsureDirTree(dir);
+			}
+			string dst=dir+"\\"+base;
+			if(GetFileAttributesW(W(dst).c_str())!=INVALID_FILE_ATTRIBUTES)
+			{
+				clearScreen();
+				cout<<Z("目标目录里已经有同名的项: ","An item with the same name already exists: ")<<base<<'\n';
+				cout<<Z("请先删除或改名后再导入。","Delete or rename it first.")<<'\n';
+				cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+				PressTest("ALL");
+				continue;
+			}
+			bool ok=false;
+			if(attr&FILE_ATTRIBUTE_DIRECTORY)
+			{
+				ok=CopyDirTree(wsrc,W(dst));
+			}
+			else
+			{
+				ok=CopyFileW(wsrc.c_str(),W(dst).c_str(),TRUE)!=FALSE;
+			}
+			clearScreen();
+			if(ok)
+			{
+				cout<<Z("导入成功: ","Imported: ")<<base<<'\n';
+			}
+			else
+			{
+				cout<<Z("导入失败(可能是权限或磁盘问题): ","Import failed (permission or disk issue): ")<<base<<'\n';
+			}
+			cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+			PressTest("ALL");
+			continue;
+		}
+		if(c.size()==1&&c[0]>='1'&&c[0]<='8')
+		{
+			int idx=begin+(c[0]-'1');
+			if(idx<0||idx>=total)
+			{
+				continue;
+			}
+			string full=dir+"\\"+packs[idx].name;
+			wstring wfull=W(full);
+			DWORD fattr=GetFileAttributesW(wfull.c_str());
+			bool isDir=(fattr!=INVALID_FILE_ATTRIBUTES&&(fattr&FILE_ATTRIBUTE_DIRECTORY));
+			bool disabled=packs[idx].disabled;
+			string shown=packs[idx].name;
+			if(disabled)
+			{
+				shown=shown.substr(0,shown.size()-9);
+			}
+			while(true)
+			{
+				TwoPane op;
+				op.leftRatio=55;
+				op.left.push_back(title+": "+CutLogLine(shown,40));
+				op.left.push_back(disabled?Z("状态: 已禁用","State: disabled"):Z("状态: 启用","State: enabled"));
+				op.right.push_back(disabled?Z("1.启用","1. Enable"):Z("1.禁用","1. Disable"));
+				op.right.push_back(Z("2.删除","2. Delete"));
+				op.right.push_back("0."+string(Z("返回","Back")));
+				op.Draw(title+Z("操作"," actions"));
+				string oc=PressTest("0 1 2");
+				if(oc=="0"||oc=="Esc")
+				{
+					break;
+				}
+				if(oc=="1")
+				{
+					string target=disabled?(dir+"\\"+shown):(full+".disabled");
+					if(!MoveFileW(wfull.c_str(),W(target).c_str()))
+					{
+						clearScreen();
+						cout<<Z("改名失败(文件可能被占用)","Rename failed (file in use?)")<<'\n';
+						cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+						PressTest("ALL");
+					}
+					break;
+				}
+				if(oc=="2")
+				{
+					clearScreen();
+					cout<<Z("确定要删除吗? (Y/N): ","Delete it? (Y/N): ");
+					string yn=PressTest("Y N");
+					if(yn!="Y"&&yn!="y")
+					{
+						continue;
+					}
+					bool ok=false;
+					if(isDir)
+					{
+						ok=DeleteDirTree(wfull);
+					}
+					else
+					{
+						ok=DeleteFileW(wfull.c_str())!=FALSE;
+					}
+					clearScreen();
+					if(ok)
+					{
+						cout<<Z("已删除: ","Deleted: ")<<shown<<'\n';
+					}
+					else
+					{
+						cout<<Z("删除失败(文件可能被占用或没有权限)","Delete failed (in use or no permission)")<<'\n';
+					}
+					cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+					PressTest("ALL");
+					break;
+				}
+			}
+			continue;
+		}
+	}
+}
+
+//资源包 / 光影包管理入口
+static void PagePacks(const McVersion& v)
+{
+	while(true)
+	{
+		string gd=McGameDirFor(v);
+		TwoPane pane;
+		pane.leftRatio=55;
+		pane.left.push_back(Z("目标版本: ","Target: ")+v.name);
+		pane.left.push_back(Z("游戏目录: ","Game folder: ")+ShortRoot(gd));
+		pane.left.push_back(Z("资源包: ","Resource packs: ")+to_string(CountPacks(gd+"\\resourcepacks"))+Z(" 个"," items"));
+		pane.left.push_back(Z("光影包: ","Shader packs: ")+to_string(CountPacks(gd+"\\shaderpacks"))+Z(" 个"," items"));
+		pane.right.push_back(Z("1.资源包 (resourcepacks)","1. Resource packs (resourcepacks)"));
+		pane.right.push_back(Z("2.光影包 (shaderpacks)","2. Shader packs (shaderpacks)"));
+		pane.right.push_back("");
+		pane.right.push_back(Z("0.返回","0. Back"));
+		pane.Draw(Z("资源包 / 光影包","Resource packs / Shader packs"));
+		string c=PressTest("0 1 2");
+		if(c=="0"||c=="Esc")
+		{
+			return;
+		}
+		if(c=="1")
+		{
+			PagePackList(v,false);
+		}
+		else if(c=="2")
+		{
+			PagePackList(v,true);
+		}
+	}
+}
+
+//单个版本的详情 + 启动 (返回 true = 版本被删掉了, 调用方要刷新列表)
+static bool PageDetail(const McVersion& v)
 {
 	while(true)
 	{
@@ -2368,14 +2810,19 @@ static void PageDetail(const McVersion& v)
 		pane.right.push_back(Z("2.版本设置","2. Version settings"));
 		pane.right.push_back(Z("3.管理模组","3. Mods"));
 		pane.right.push_back(Z("4.查看日志摘要","4. Log summary"));
+		pane.right.push_back(Z("5.打开游戏目录","5. Open game folder"));
+		pane.right.push_back(Z("6.打开 mods 目录","6. Open mods folder"));
+		pane.right.push_back(Z("7.删除此版本","7. Delete this version"));
+		pane.right.push_back(Z("8.资源包 / 光影包","8. Resource / Shader packs"));
+		pane.right.push_back(Z("9.存档备份 / 恢复","9. Save backup / restore"));
 		pane.right.push_back("");
 		pane.right.push_back(Z("0.返回","0. Back"));
 		pane.Draw(Z("SFWL启动器（MC）","SFWL Launcher (MC)"));
 
-		string c=PressTest("0 1 2 3 4");
+		string c=PressTest("0 1 2 3 4 5 6 7 8 9");
 		if(c=="0"||c=="Esc")
 		{
-			return;
+			return false;
 		}
 		if(c=="2")
 		{
@@ -2394,6 +2841,59 @@ static void PageDetail(const McVersion& v)
 			ShowLaunchLogSummary(v);
 			cout<<'\n'<<Z("键入任意键返回","Press any key to return")<<'\n';
 			PressTest("ALL");
+			continue;
+		}
+		if(c=="5")
+		{
+			OpenFolderFor(McGameDirFor(v));
+			continue;
+		}
+		if(c=="6")
+		{
+			OpenFolderFor(McGameDirFor(v)+"\\mods");
+			continue;
+		}
+		if(c=="7")
+		{
+			string verDir=v.root+"\\versions\\"+v.name;
+			clearScreen();
+			cout<<Z("即将删除版本: ","About to delete version: ")<<v.name<<'\n';
+			cout<<Z("版本目录: ","Version folder: ")<<verDir<<'\n';
+			cout<<Z("该目录里的存档 / 模组 / 配置会一起删除, 无法恢复。","Saves, mods and configs inside it will be deleted too; this cannot be undone.")<<'\n';
+			cout<<Z("确定要删除吗? (Y/N): ","Delete it? (Y/N): ");
+			string yn=PressTest("Y N");
+			if(yn!="Y"&&yn!="y")
+			{
+				continue;
+			}
+			bool existed=DirExists(verDir);
+			if(existed)
+			{
+				DeleteDirTree(W(verDir));
+			}
+			DeleteFileW(W(VerCfgFile(v)).c_str());
+			RemoveVersionFromCache(v);
+			clearScreen();
+			if(existed&&DirExists(verDir))
+			{
+				cout<<Z("删除失败: 部分文件可能被占用或没有权限。","Delete failed: some files may be in use or access was denied.")<<'\n';
+				cout<<Z("键入任意键返回","Press any key to return")<<'\n';
+				PressTest("ALL");
+				continue;
+			}
+			cout<<Z("已删除版本: ","Version deleted: ")<<v.name<<'\n';
+			cout<<Z("键入任意键返回版本列表","Press any key to return to the version list")<<'\n';
+			PressTest("ALL");
+			return true;
+		}
+		if(c=="8")
+		{
+			PagePacks(v);
+			continue;
+		}
+		if(c=="9")
+		{
+			savebackup_main(v);
 			continue;
 		}
 		if(c=="1")
@@ -2419,6 +2919,7 @@ static void PageDetail(const McVersion& v)
 			}
 			continue;
 		}
+		return false;
 	}
 }
 
@@ -2506,7 +3007,10 @@ static void PageVersions(vector<McVersion>& list)
 		{
 			continue;
 		}
-		PageDetail(list[real]);
+		if(PageDetail(list[real]))
+		{
+			list.erase(list.begin()+real);
+		}
 	}
 }
 
@@ -2697,8 +3201,9 @@ static string ShortDate(const string& iso)
 	return iso.substr(0,10);
 }
 
+//版本列表的类型: 0=正式版 1=愚人节版 2=快照 3=旧版(old_beta/old_alpha)
 //在版本列表里选一个并下载
-static void PageRemoteList(bool fools)
+static void PageRemoteList(int kind)
 {
 	clearScreen();
 	cout<<Z("正在获取版本清单...","Fetching version list...")<<'\n';
@@ -2715,20 +3220,55 @@ static void PageRemoteList(bool fools)
 		return;
 	}
 
+	const char* kindZh="正式版";
+	const char* kindEn="Release";
+	if(kind==1)
+	{
+		kindZh="愚人节版";
+		kindEn="April Fools";
+	}
+	else if(kind==2)
+	{
+		kindZh="快照";
+		kindEn="Snapshot";
+	}
+	else if(kind==3)
+	{
+		kindZh="旧版";
+		kindEn="Old";
+	}
+
 	//按类型挑出来
 	vector<McRemoteVersion> pool;
 	for(size_t i=0;i<all.size();i++)
 	{
-		if(fools)
+		if(kind==1)
 		{
 			if(all[i].aprilFools)
 			{
 				pool.push_back(all[i]);
 			}
 		}
-		else if(all[i].type=="release")
+		else if(kind==0)
 		{
-			pool.push_back(all[i]);
+			if(all[i].type=="release")
+			{
+				pool.push_back(all[i]);
+			}
+		}
+		else if(kind==2)
+		{
+			if(all[i].type=="snapshot"&&!all[i].aprilFools)
+			{
+				pool.push_back(all[i]);
+			}
+		}
+		else if(kind==3)
+		{
+			if(all[i].type=="old_beta"||all[i].type=="old_alpha")
+			{
+				pool.push_back(all[i]);
+			}
 		}
 	}
 	if(pool.empty())
@@ -2770,7 +3310,7 @@ static void PageRemoteList(bool fools)
 		}
 
 		PageFrame pg;
-		pg.Add(string(Z("类型: ","Kind: "))+(fools?Z("愚人节版","April Fools"):Z("正式版","Release"))+
+		pg.Add(string(Z("类型: ","Kind: "))+Z(kindZh,kindEn)+
 		       "   "+(filter.empty()?(string(Z("未搜索","no filter")))
 		                            :(string(Z("搜索: ","filter: "))+filter)));
 		pg.Add(Z("共 ","Total ")+to_string(total)+Z(" 个"," versions"));
@@ -2809,7 +3349,7 @@ static void PageRemoteList(bool fools)
 		}
 		pg.Add(Z("S:搜索    选择编号下载    0:返回",
 		         "S: search    type a number to download    0: back"));
-		pg.Draw(fools?Z("愚人节版列表","April Fools versions"):Z("正式版列表","Release versions"));
+		pg.Draw(string(Z(kindZh,kindEn))+Z("列表"," versions"));
 
 		string keys="0 S N P";
 		for(int i=1;i<=MC_LIST_PER_PAGE;i++)
@@ -2920,7 +3460,9 @@ static void PageDownload()
 	{
 		PageFrame pg;
 		pg.Add(Z("1.正式版","1. Release versions"));
-		pg.Add(Z("2.愚人节版","2. April Fools versions"));
+		pg.Add(Z("2.快照 (Snapshot)","2. Snapshot versions"));
+		pg.Add(Z("3.旧版 (old_beta / old_alpha)","3. Old versions (old_beta / old_alpha)"));
+		pg.Add(Z("4.愚人节版","4. April Fools versions"));
 		pg.Blank();
 		pg.Add(Z("说明: 只从 Mojang 官方源下载，不进行二次更改",
 		         "Note: files come straight from Mojang's servers; nothing is bundled."));
@@ -2928,19 +3470,29 @@ static void PageDownload()
 		pg.Add(Z("0.返回","0. Back"));
 		pg.Draw(Z("下载 MC 版本","Download Minecraft"));
 
-		string c=PressTest("0 1 2");
+		string c=PressTest("0 1 2 3 4");
 		if(c=="0")
 		{
 			return;
 		}
 		if(c=="1")
 		{
-			PageRemoteList(false);
+			PageRemoteList(0);
 			continue;
 		}
 		if(c=="2")
 		{
-			PageRemoteList(true);
+			PageRemoteList(2);
+			continue;
+		}
+		if(c=="3")
+		{
+			PageRemoteList(3);
+			continue;
+		}
+		if(c=="4")
+		{
+			PageRemoteList(1);
 			continue;
 		}
 	}

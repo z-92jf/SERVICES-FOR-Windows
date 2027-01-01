@@ -165,7 +165,8 @@ void ShowProgress(const string& stage,const string& cur)
 }
 
 //=================== HTTP ===================
-bool HttpOpen(const string& url,HINTERNET& session,HINTERNET& handle,string& err)
+bool HttpOpen(const string& url,HINTERNET& session,HINTERNET& handle,string& err,
+              const string& extraHeaders)
 {
 	//UA 用浏览器式的: Adoptium 那边对不像浏览器的客户端会直接卡在 TLS 握手
 	session=InternetOpenA("Mozilla/5.0 (Windows NT 10.0; Win64; x64) SFW",INTERNET_OPEN_TYPE_PRECONFIG,NULL,NULL,0);
@@ -177,7 +178,9 @@ bool HttpOpen(const string& url,HINTERNET& session,HINTERNET& handle,string& err
 	DWORD to=20000;
 	InternetSetOptionA(session,INTERNET_OPTION_CONNECT_TIMEOUT,&to,sizeof(to));
 	InternetSetOptionA(session,INTERNET_OPTION_RECEIVE_TIMEOUT,&to,sizeof(to));
-	handle=InternetOpenUrlA(session,url.c_str(),NULL,0,
+	handle=InternetOpenUrlA(session,url.c_str(),
+	                        extraHeaders.empty()?NULL:(LPCSTR)extraHeaders.c_str(),
+	                        (DWORD)extraHeaders.size(),
 	                        INTERNET_FLAG_RELOAD|INTERNET_FLAG_NO_CACHE_WRITE,0);
 	if(handle==NULL)
 	{
@@ -217,34 +220,12 @@ bool HttpGetText(const string& url,string& out,string& err)
 }
 
 //下载到文件; expectSize>0 时用来算进度(不知道总长就传 0)
+//失败会在函数内部自动重试(最多 3 次); 重试时用 Range 从已下载的位置续传
+#define DL_MAX_ATTEMPTS 3
 bool HttpDownload(const string& url,const string& path,long long expectSize,
                   const string& stage,string& err)
 {
-	HINTERNET s=NULL,h=NULL;
-	if(!HttpOpen(url,s,h,err))
-	{
-		return false;
-	}
-
-	//先从响应头里取长度, 没有就用调用方给的
-	long long total=expectSize;
-	char lenBuf[64];
-	DWORD lenSize=sizeof(lenBuf);
-	if(HttpQueryInfoA(h,HTTP_QUERY_CONTENT_LENGTH,lenBuf,&lenSize,NULL))
-	{
-		long long n=_atoi64(lenBuf);
-		if(n>0)
-		{
-			total=n;
-		}
-	}
-	//单文件下载(模组/更新包)时调用方没有预先统计总量(g_bytesTotal=0),
-	//这里用响应头的长度补上, 否则进度会显示成 "0 B / 0 B"、百分比永远 0%
-	if(g_bytesTotal<=0&&total>0)
-	{
-		g_bytesTotal=total;
-	}
-
+	err="";
 	//写文件: 路径目录可能还不存在, 先建
 	size_t cut=path.find_last_of("\\/");
 	if(cut!=string::npos)
@@ -252,49 +233,190 @@ bool HttpDownload(const string& url,const string& path,long long expectSize,
 		DlEnsureDir(path.substr(0,cut));
 	}
 	wstring wpath=DlW(path);
-	HANDLE f=CreateFileW(wpath.c_str(),GENERIC_WRITE,0,NULL,CREATE_ALWAYS,
-	                     FILE_ATTRIBUTE_NORMAL,NULL);
-	if(f==INVALID_HANDLE_VALUE)
-	{
-		InternetCloseHandle(h);
-		InternetCloseHandle(s);
-		err="写不了文件(目录只读或磁盘满): "+path;
-		return false;
-	}
+	long long gBefore=g_bytesDone;   //进入本函数前已计入的字节(批量下载的前面文件)
 
-	char buf[32768];
-	DWORD read=0;
-	long long done=0;
-	bool ok=true;
-	while(InternetReadFile(h,buf,sizeof(buf),&read)&&read>0)
+	for(int attempt=1;attempt<=DL_MAX_ATTEMPTS;attempt++)
 	{
-		DWORD wrote=0;
-		if(!WriteFile(f,buf,read,&wrote,NULL)||wrote!=read)
+		//只有重试时才续传: 第一次进来不管有没有同名文件都从头写, 免得把别的文件接在后面
+		unsigned long long have=0;
+		if(attempt>1)
 		{
-			ok=false;
-			err="写入失败(磁盘可能已满): "+path;
+			WIN32_FILE_ATTRIBUTE_DATA fad;
+			if(GetFileAttributesExW(wpath.c_str(),GetFileExInfoStandard,&fad)&&
+			   !(fad.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY))
+			{
+				have=((unsigned long long)fad.nFileSizeHigh<<32)|(unsigned long long)fad.nFileSizeLow;
+			}
+		}
+		string rangeHdr;
+		if(have>0)
+		{
+			rangeHdr="Range: bytes="+to_string((long long)have)+"-\r\n";
+		}
+
+		HINTERNET s=NULL,h=NULL;
+		string openErr;
+		if(!HttpOpen(url,s,h,openErr,rangeHdr))
+		{
+			err=openErr;
+			if(attempt<DL_MAX_ATTEMPTS)
+			{
+				Sleep(600);
+			}
+			continue;
+		}
+
+		//状态码: 200=完整内容, 206=只给了 Range 的一段(续传), 416=Range 超出文件末尾(已下完)
+		DWORD status=0;
+		DWORD stLen=sizeof(status);
+		if(!HttpQueryInfoA(h,HTTP_QUERY_STATUS_CODE|HTTP_QUERY_FLAG_NUMBER,&status,&stLen,NULL))
+		{
+			status=0;
+		}
+		if(have>0&&status==416)
+		{
+			InternetCloseHandle(h);
+			InternetCloseHandle(s);
+			g_bytesDone=gBefore+(long long)have;
+			err="";
+			return true;
+		}
+		if(status!=0&&(status<200||status>=300))
+		{
+			InternetCloseHandle(h);
+			InternetCloseHandle(s);
+			err="服务器返回错误(HTTP "+to_string((long)status)+"): "+url;
+			if(status==404||status==403)
+			{
+				break;   //这类错误重试也没用
+			}
+			if(attempt<DL_MAX_ATTEMPTS)
+			{
+				Sleep(600);
+			}
+			continue;
+		}
+
+		//只有 206 才追加; 服务器忽略 Range 回了 200 只能从头重写
+		bool resume=(have>0&&status==206);
+
+		//响应头里的长度: 续传时是剩余字节数, 首次就是总长
+		long long remain=-1;
+		char lenBuf[64];
+		DWORD lenSize=sizeof(lenBuf);
+		if(HttpQueryInfoA(h,HTTP_QUERY_CONTENT_LENGTH,lenBuf,&lenSize,NULL))
+		{
+			long long n=_atoi64(lenBuf);
+			if(n>0)
+			{
+				remain=n;
+			}
+		}
+		long long total=-1;
+		if(remain>0)
+		{
+			total=remain+(resume?(long long)have:0);
+		}
+		//单文件下载(模组/更新包)时调用方没有预先统计总量(g_bytesTotal=0),
+		//这里用响应头的长度补上, 否则进度会显示成 "0 B / 0 B"、百分比永远 0%
+		if(g_bytesTotal<=0&&total>0)
+		{
+			g_bytesTotal=total;
+		}
+
+		HANDLE f=INVALID_HANDLE_VALUE;
+		if(resume)
+		{
+			f=CreateFileW(wpath.c_str(),GENERIC_WRITE,0,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+			if(f!=INVALID_HANDLE_VALUE)
+			{
+				LARGE_INTEGER pos;
+				pos.QuadPart=(LONGLONG)have;
+				SetFilePointerEx(f,pos,NULL,FILE_BEGIN);
+			}
+		}
+		else
+		{
+			f=CreateFileW(wpath.c_str(),GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+			have=0;
+		}
+		if(f==INVALID_HANDLE_VALUE)
+		{
+			InternetCloseHandle(h);
+			InternetCloseHandle(s);
+			err="写不了文件(目录只读或磁盘满): "+path;
 			break;
 		}
-		done+=read;
-		g_bytesDone+=read;
-		ShowProgress(stage,path);
-	}
-	CloseHandle(f);
-	InternetCloseHandle(h);
-	InternetCloseHandle(s);
 
-	if(!ok)
-	{
-		DeleteFileW(wpath.c_str());
-		return false;
+		//进度: 前面的文件 + 本次已续上的部分
+		g_bytesDone=gBefore+(long long)have;
+
+		char buf[32768];
+		DWORD read=0;
+		long long done=0;
+		bool ok=true;
+		bool diskErr=false;
+		for(;;)
+		{
+			BOOL rr=InternetReadFile(h,buf,sizeof(buf),&read);
+			if(!rr)
+			{
+				ok=false;
+				err="网络读取中断";
+				break;
+			}
+			if(read==0)
+			{
+				break;   //读完
+			}
+			DWORD wrote=0;
+			if(!WriteFile(f,buf,read,&wrote,NULL)||wrote!=read)
+			{
+				ok=false;
+				diskErr=true;
+				err="写入失败(磁盘可能已满): "+path;
+				break;
+			}
+			done+=read;
+			g_bytesDone+=read;
+			ShowProgress(stage,path);
+		}
+		CloseHandle(f);
+		InternetCloseHandle(h);
+		InternetCloseHandle(s);
+
+		if(ok)
+		{
+			if(total>0&&(long long)have+done!=total)
+			{
+				//服务器提前断开时 InternetReadFile 不报错, 只是提前返回 0; 拿 Content-Length 对一下
+				err="连接提前结束, 已下载 "+to_string((long long)have+done)+" / "+to_string(total)+" 字节";
+				ok=false;
+			}
+			else if(done==0&&have==0)
+			{
+				err="下载到 0 字节: "+url;
+				break;
+			}
+			else
+			{
+				err="";
+				return true;
+			}
+		}
+		if(diskErr)
+		{
+			break;   //写盘出错重试也没用
+		}
+		if(attempt<DL_MAX_ATTEMPTS)
+		{
+			Sleep(600);
+		}
 	}
-	if(done==0)
-	{
-		DeleteFileW(wpath.c_str());
-		err="下载到 0 字节: "+url;
-		return false;
-	}
-	return true;
+
+	//最终失败: 删掉半截文件, 不留坏文件
+	DeleteFileW(wpath.c_str());
+	return false;
 }
 
 //单个文件下载: 清零进度 -> 清屏 -> 下载 -> 收尾

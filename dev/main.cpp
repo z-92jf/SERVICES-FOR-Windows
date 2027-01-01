@@ -32,6 +32,7 @@
      dupfind.h         - 重复文件查找
      nettools.h        - 网络小工具
      cli.h             - 命令行模式
+     crashlog.h        - 崩溃日志
      randgen.h         - 随机生成器
      batchrename.h     - 批量重命名
      texttools.h       - 文本处理套件
@@ -53,6 +54,7 @@
 #include "dupfind.h"
 #include "nettools.h"
 #include "cli.h"
+#include "crashlog.h"
 #include "randgen.h"
 #include "batchrename.h"
 #include "texttools.h"
@@ -337,6 +339,9 @@ static void PrintGameCredit()
 { 
 	//其他指令
 	SetConsoleOutputCP(65001);
+
+	//崩溃日志: 未处理异常时写到 out\crash.log(见 crashlog.cpp)
+	InstallCrashHandler();
 
 	//命令行模式: --version / --help / --tool ... 处理完直接退出。
 	//放在最前面: 不经过启动方式切换(不会重开窗口), 也不读配置 / 进向导 / 查更新。

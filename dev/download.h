@@ -43,7 +43,9 @@ string HumanSize(long long bytes);
 void ShowProgress(const string& stage,const string& cur);
 
 //=================== HTTP ===================
-bool HttpOpen(const string& url,HINTERNET& session,HINTERNET& handle,string& err);
+//extraHeaders: 附加请求头(每行以 \r\n 结尾), 用来加 Range 等; 不需要就传空串
+bool HttpOpen(const string& url,HINTERNET& session,HINTERNET& handle,string& err,
+              const string& extraHeaders="");
 bool HttpGetText(const string& url,string& out,string& err);
 //下载到 path; expectSize>0 时用来算进度（不知道总长传 0）
 bool HttpDownload(const string& url,const string& path,long long expectSize,

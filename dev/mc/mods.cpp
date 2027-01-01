@@ -33,6 +33,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
+#include <zlib.h>
 #include "mods.h"
 #include "mc.h"
 #include "../md5.h"
@@ -920,6 +922,454 @@ static void PageModBrowse(const McVersion& v,const string& targetMc,const string
 	}
 }
 
+//=================== 模组检查 ===================
+//读整个文件(限制 256MB, 模组 jar 不会那么大)
+static bool CheckReadWhole(const string& path,string& out)
+{
+	out.clear();
+	HANDLE h=CreateFileW(W(path).c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+	if(h==INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+	LARGE_INTEGER sz;
+	if(!GetFileSizeEx(h,&sz)||sz.QuadPart<0||sz.QuadPart>1024LL*1024LL*256LL)
+	{
+		CloseHandle(h);
+		return false;
+	}
+	out.resize((size_t)sz.QuadPart);
+	DWORD got=0;
+	if(!out.empty()&&(!ReadFile(h,&out[0],(DWORD)out.size(),&got,NULL)||got!=(DWORD)out.size()))
+	{
+		CloseHandle(h);
+		return false;
+	}
+	CloseHandle(h);
+	return true;
+}
+
+static unsigned int ModsU16(const unsigned char* p)
+{
+	return (unsigned int)p[0]|((unsigned int)p[1]<<8);
+}
+
+static unsigned long ModsU32(const unsigned char* p)
+{
+	return (unsigned long)p[0]|((unsigned long)p[1]<<8)|((unsigned long)p[2]<<16)|((unsigned long)p[3]<<24);
+}
+
+static bool ModsInflateRaw(const unsigned char* src,size_t srcLen,string& out)
+{
+	z_stream zs;
+	memset(&zs,0,sizeof(zs));
+	if(inflateInit2(&zs,-MAX_WBITS)!=Z_OK)
+	{
+		return false;
+	}
+	zs.next_in=(Bytef*)src;
+	zs.avail_in=(uInt)srcLen;
+	unsigned char buf[16384];
+	int ret=Z_OK;
+	out.clear();
+	while(ret!=Z_STREAM_END)
+	{
+		zs.next_out=buf;
+		zs.avail_out=sizeof(buf);
+		ret=inflate(&zs,Z_NO_FLUSH);
+		if(ret!=Z_OK&&ret!=Z_STREAM_END)
+		{
+			inflateEnd(&zs);
+			return false;
+		}
+		out.append((const char*)buf,(sizeof(buf)-zs.avail_out));
+		if(ret==Z_OK&&zs.avail_out==sizeof(buf))
+		{
+			break;
+		}
+	}
+	inflateEnd(&zs);
+	return true;
+}
+
+//在 jar(zip) 里读一个文本文件; 找不到/解不开返回 false
+static bool JarReadText(const string& zip,const string& want,string& out)
+{
+	out.clear();
+	const unsigned char* p=(const unsigned char*)zip.data();
+	size_t n=zip.size();
+	size_t i=0;
+	while(i+30<=n)
+	{
+		if(!(p[i]==0x50&&p[i+1]==0x4B&&p[i+2]==0x03&&p[i+3]==0x04))
+		{
+			break;
+		}
+		unsigned int method=ModsU16(p+i+8);
+		unsigned long csize=ModsU32(p+i+18);
+		unsigned int nameLen=ModsU16(p+i+26);
+		unsigned int extraLen=ModsU16(p+i+28);
+		if(i+30+(size_t)nameLen+extraLen>n)
+		{
+			break;
+		}
+		string name((const char*)(p+i+30),nameLen);
+		for(size_t k=0;k<name.size();k++)
+		{
+			if(name[k]=='\\')
+			{
+				name[k]='/';
+			}
+		}
+		size_t dataStart=i+30+nameLen+extraLen;
+		if(dataStart+csize>n)
+		{
+			break;
+		}
+		if(_stricmp(name.c_str(),want.c_str())==0)
+		{
+			if(method==0)
+			{
+				out.assign((const char*)(p+dataStart),csize);
+				return true;
+			}
+			if(method==8)
+			{
+				return ModsInflateRaw(p+dataStart,csize,out);
+			}
+			return false;
+		}
+		i=dataStart+csize;
+	}
+	return false;
+}
+
+static string ModsLower(const string& s)
+{
+	string out;
+	for(size_t i=0;i<s.size();i++)
+	{
+		char c=s[i];
+		if(c>='A'&&c<='Z')
+		{
+			c=(char)(c-'A'+'a');
+		}
+		out+=c;
+	}
+	return out;
+}
+
+//系统/环境自带的依赖, 不算缺前置
+static bool IsBuiltinDep(const string& id)
+{
+	string low=ModsLower(id);
+	static const char* sys[]={"minecraft","java","fabricloader","fabric-loader","fabric","forge","neoforge","quilt_loader","quilt-loader"};
+	int cnt=(int)(sizeof(sys)/sizeof(sys[0]));
+	for(int k=0;k<cnt;k++)
+	{
+		if(low==sys[k])
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+struct ModMeta
+{
+	string file;
+	bool parsed;
+	string id;
+	vector<string> depends;   //已排除系统依赖
+	vector<string> provides;
+};
+
+static void ParseModMeta(const string& path,ModMeta& m)
+{
+	m.parsed=false;
+	m.id="";
+	string zip;
+	if(!CheckReadWhole(path,zip))
+	{
+		return;
+	}
+	//------ fabric.mod.json (Fabric / Quilt 通用) ------
+	string text;
+	if(JarReadText(zip,"fabric.mod.json",text))
+	{
+		JsonValue root;
+		string jerr;
+		if(JsonParse(text,root,jerr))
+		{
+			string id=root.GetStr("id");
+			if(!id.empty())
+			{
+				m.id=id;
+				m.parsed=true;
+				const JsonValue* dep=root.Find("depends");
+				if(dep!=NULL&&dep->kind==JsonValue::KObj)
+				{
+					for(size_t i=0;i<dep->obj.size();i++)
+					{
+						string d=dep->obj[i].first;
+						if(!d.empty()&&!IsBuiltinDep(d))
+						{
+							m.depends.push_back(d);
+						}
+					}
+				}
+				const JsonValue* prov=root.Find("provides");
+				if(prov!=NULL&&prov->kind==JsonValue::KArr)
+				{
+					for(size_t i=0;i<prov->arr.size();i++)
+					{
+						if(prov->arr[i].kind==JsonValue::KStr&&!prov->arr[i].str.empty())
+						{
+							m.provides.push_back(prov->arr[i].str);
+						}
+					}
+				}
+			}
+		}
+		return;
+	}
+	//------ META-INF/mods.toml (Forge / NeoForge) ------
+	if(JarReadText(zip,"META-INF/mods.toml",text)||JarReadText(zip,"mods.toml",text))
+	{
+		//简化的 TOML 扫描: 只认 [[mods]] / [[dependencies.*]] 段落里的 modId = "..."
+		string cur="";
+		size_t pos=0;
+		while(pos<text.size())
+		{
+			size_t nl=text.find('\n',pos);
+			string line=(nl==string::npos)?text.substr(pos):text.substr(pos,nl-pos);
+			pos=(nl==string::npos)?text.size():nl+1;
+			if(!line.empty()&&line[line.size()-1]=='\r')
+			{
+				line.erase(line.size()-1);
+			}
+			string s=Trim(line);
+			if(s.empty()||s[0]=='#')
+			{
+				continue;
+			}
+			if(s.size()>=2&&s[0]=='['&&s[1]=='[')
+			{
+				if(s.find("[[mods]]")!=string::npos)
+				{
+					cur="mods";
+				}
+				else if(s.find("[[dependencies")!=string::npos)
+				{
+					cur="deps";
+				}
+				else
+				{
+					cur="";
+				}
+				continue;
+			}
+			size_t eq=s.find('=');
+			if(eq==string::npos)
+			{
+				continue;
+			}
+			if(Trim(s.substr(0,eq))!="modId")
+			{
+				continue;
+			}
+			string val=Trim(s.substr(eq+1));
+			if(val.size()>=2&&(val[0]=='"'||val[0]=='\'')&&val[val.size()-1]==val[0])
+			{
+				val=val.substr(1,val.size()-2);
+			}
+			if(val.empty())
+			{
+				continue;
+			}
+			if(cur=="mods"&&!m.parsed)
+			{
+				m.id=val;
+				m.parsed=true;
+			}
+			else if(cur=="deps"&&!IsBuiltinDep(val))
+			{
+				m.depends.push_back(val);
+			}
+		}
+		return;
+	}
+}
+
+//模组检查页面: 重复 id / 缺失前置 / 未识别的 jar
+static void PageModCheck(const McVersion& v)
+{
+	string dir=ModsDirFor(v);
+	clearScreen();
+	cout<<Z("正在检查模组, 请稍候...","Checking mods, please wait...")<<'\n';
+
+	vector<LocalMod> mods;
+	ListLocalMods(dir,mods);
+
+	vector<ModMeta> metas;
+	int disabledCount=0;
+	for(size_t i=0;i<mods.size();i++)
+	{
+		if(mods[i].disabled)
+		{
+			disabledCount++;   //禁用的不参与检查
+			continue;
+		}
+		ModMeta m;
+		m.file=mods[i].name;
+		ParseModMeta(dir+"\\"+m.file,m);
+		metas.push_back(m);
+	}
+
+	//id -> 文件列表; 以及所有能提供的 id(含 provides)
+	map<string,vector<string>> ids;
+	vector<string> provided;
+	for(size_t i=0;i<metas.size();i++)
+	{
+		if(!metas[i].parsed)
+		{
+			continue;
+		}
+		string low=ModsLower(metas[i].id);
+		ids[low].push_back(metas[i].file);
+		if(find(provided.begin(),provided.end(),low)==provided.end())
+		{
+			provided.push_back(low);
+		}
+		for(size_t k=0;k<metas[i].provides.size();k++)
+		{
+			string pv=ModsLower(metas[i].provides[k]);
+			if(find(provided.begin(),provided.end(),pv)==provided.end())
+			{
+				provided.push_back(pv);
+			}
+		}
+	}
+
+	//缺失的前置: 依赖 id -> 需要它的文件
+	map<string,vector<string>> missing;
+	int parsedCount=0;
+	for(size_t i=0;i<metas.size();i++)
+	{
+		if(!metas[i].parsed)
+		{
+			continue;
+		}
+		parsedCount++;
+		for(size_t k=0;k<metas[i].depends.size();k++)
+		{
+			string dep=ModsLower(metas[i].depends[k]);
+			if(find(provided.begin(),provided.end(),dep)!=provided.end())
+			{
+				continue;
+			}
+			missing[dep].push_back(metas[i].file);
+		}
+	}
+
+	clearScreen();
+	cout<<Z("模组检查","Mod check")<<" - "<<v.name<<'\n';
+	cout<<"mods: "<<dir<<'\n';
+	cout<<Z("已启用的 jar: ","Enabled jars: ")<<metas.size()<<Z(" 个, 识别出 id 的: "," , recognized: ")<<parsedCount<<Z(" 个","");
+	if(disabledCount>0)
+	{
+		cout<<Z(" (跳过禁用的 "," (skipped disabled: ")<<disabledCount<<Z(" 个)"," )");
+	}
+	cout<<'\n';
+
+	int dupCnt=0;
+	for(map<string,vector<string>>::iterator it=ids.begin();it!=ids.end();++it)
+	{
+		if(it->second.size()<2)
+		{
+			continue;
+		}
+		if(dupCnt==0)
+		{
+			cout<<'\n'<<Z("[重复的 mod id]","[Duplicate mod ids]")<<'\n';
+		}
+		if(dupCnt<8)
+		{
+			cout<<"  "<<it->first<<": ";
+			for(size_t k=0;k<it->second.size();k++)
+			{
+				if(k>0)
+				{
+					cout<<", ";
+				}
+				cout<<it->second[k];
+			}
+			cout<<'\n';
+		}
+		dupCnt++;
+	}
+	if(dupCnt>8)
+	{
+		cout<<"  ... "<<Z("还有 ","and ")<<(dupCnt-8)<<Z(" 组未显示"," more not shown")<<'\n';
+	}
+
+	int missCnt=0;
+	for(map<string,vector<string>>::iterator it=missing.begin();it!=missing.end();++it)
+	{
+		if(missCnt==0)
+		{
+			cout<<'\n'<<Z("[缺少前置]","[Missing dependencies]")<<'\n';
+		}
+		if(missCnt<8)
+		{
+			cout<<"  "<<it->first<<Z("  <- 被需要: ","  <- needed by: ");
+			for(size_t k=0;k<it->second.size();k++)
+			{
+				if(k>0)
+				{
+					cout<<", ";
+				}
+				cout<<it->second[k];
+			}
+			cout<<'\n';
+		}
+		missCnt++;
+	}
+	if(missCnt>8)
+	{
+		cout<<"  ... "<<Z("还有 ","and ")<<(missCnt-8)<<Z(" 项未显示"," more not shown")<<'\n';
+	}
+
+	int unparsed=0;
+	for(size_t i=0;i<metas.size();i++)
+	{
+		if(metas[i].parsed)
+		{
+			continue;
+		}
+		if(unparsed==0)
+		{
+			cout<<'\n'<<Z("[无法识别的文件]","[Unrecognized files]")<<'\n';
+		}
+		if(unparsed<8)
+		{
+			cout<<"  "<<metas[i].file<<'\n';
+		}
+		unparsed++;
+	}
+	if(unparsed>8)
+	{
+		cout<<"  ... "<<Z("还有 ","and ")<<(unparsed-8)<<Z(" 个未显示"," more not shown")<<'\n';
+	}
+
+	if(dupCnt==0&&missCnt==0&&unparsed==0)
+	{
+		cout<<'\n'<<Z("没有发现重复 id 或缺少前置。","No duplicate ids or missing dependencies found.")<<'\n';
+	}
+	cout<<'\n'<<Z("键入任意键返回","Press any key to return")<<'\n';
+	PressTest("ALL");
+}
+
 //=================== 页面: 已安装模组管理 ===================
 static void PageLocalMods(const McVersion& v)
 {
@@ -1058,11 +1508,12 @@ static void PageModsFor(const McVersion& v)
 
 		pane.right.push_back(Z("1.浏览并下载模组","1. Browse mods"));
 		pane.right.push_back(Z("2.管理已安装模组","2. Manage installed mods"));
+		pane.right.push_back(Z("3.检查模组 (重复 / 缺前置)","3. Check mods (duplicates / missing deps)"));
 		pane.right.push_back("");
 		pane.right.push_back(Z("0.返回","0. Back"));
 		pane.Draw(Z("模组管理","Mods"));
 
-		string c=PressTest("0 1 2");
+		string c=PressTest("0 1 2 3");
 		if(c=="0") return;
 		if(c=="1")
 		{
@@ -1072,6 +1523,11 @@ static void PageModsFor(const McVersion& v)
 		if(c=="2")
 		{
 			PageLocalMods(v);
+			continue;
+		}
+		if(c=="3")
+		{
+			PageModCheck(v);
 			continue;
 		}
 	}
